@@ -93,7 +93,7 @@ for (let [z, r, color] of [
 ])
   cyl(interior, color, sink.position.x, 1.614, z, r, 0.042).rotation.x = Math.PI / 2
 const wc = furnishing('wc', '馬桶')
-wc.rotation.y = -Math.PI / 2
+wc.rotation.y = sink.rotation.y
 shade(wc, 0, 0.018, 0, 0.68, 0.855)
 box(wc, porcelain, 0, 0.503, 0.219, 0.489, 0.847, 0.23, 0.069)
 cyl(wc, nickel, 0, 0.93, 0.227, 0.039, 0.012)

@@ -58,7 +58,7 @@ test('walk from entry into living room, kitchen, bedroom, dry zone, wet zone and
     { bedroom: 1 },
   )
   const dry = [...hall, [-1.735, 2.68]]
-  trip([...dry, [-2.91, 2.68], [-3.64, 2.68]], { bathroom: 1 })
+  trip([...dry, [-2.91, 2.68], [-4.22, 2.68]], { bathroom: 1 })
   trip([...dry, [-1.735, 4.46], [-3.56, 4.46], [-3.56, 3.5],
     [-1.735, 3.5], [-1.735, 0.8]], { bathroom: 1, shower: 1 })
   trip(
@@ -189,7 +189,8 @@ test('V8 aligned entrances, dry aisle and wet clearance', () => {
   assert.deepEqual(furniture.bath.slice(2), [0.8, 1.9])
   const glass = rectangle(walls.showerGlass)
   assert.ok(glass[2] - rectangle(furniture.sink)[3] > 0.6)
-  assert.ok(glass[2] - rectangle(furniture.wc)[3] > 0.2)
+  assert.equal(furniture.wc[1], furniture.sink[1])
+  assert.ok(glass[2] - rectangle(furniture.wc)[3] > 0.6)
   assert.ok(rectangle(furniture.bath)[2] - glass[3] > 0.08)
   for (const id of ['sink', 'wc', 'bath']) {
     const [x, z] = furniture[id]
