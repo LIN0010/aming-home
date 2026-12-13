@@ -28,3 +28,9 @@ npm run dev
 - src/art.js 和 environment.js 用 Canvas 繪製窗外列車、遠山、照片及地毯。窗外是動態平面景觀，可行走區域限於房間。
 - src/main.js 管理相機與輸入，navigation.js 計算碰撞，interactions.js 管理故事文字、互動與保存，sound.js 用 Web Audio 即時合成環境音和旋律。
 - 場景模型、貼圖、車站圖標和聲音均為本專案程式生成。字型使用系統字型。3D 引擎採 [Three.js](https://threejs.org/)，介面線條圖示採 [Lucide](https://lucide.dev/)，授權文字隨附於 public/licenses.txt。建置工具為 [Vite](https://vite.dev/)。
+
+## 手機發布
+
+GitHub Pages 直接從 main 的根目錄發布。[遊玩網址](https://lin0010.github.io/aming-home/play/) 使用 play/ 內的靜態版本，網站根目錄也會自動導向該處。gh-pages 是首次建置的備份，並非目前的發布來源。
+
+更新遊戲時請執行 `npm test && npm run pages`，將原始碼和重新產生的 play/ 一起提交至 main。請勿手動修改 play/ 內的檔案。

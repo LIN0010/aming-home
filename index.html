@@ -8,7 +8,7 @@
     />
     <link rel="icon" href="data:," />
     <title>阿明的小窩｜尋軌：阿明的日記</title>
-    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
     <canvas id="world" aria-label="阿明的 3D 房間"></canvas>
@@ -97,11 +97,16 @@
     </dialog>
     <div id="loading">正在開啟阿明的小窩…</div>
     <script type="module">
-      import('/src/main.js').catch((e) => {
-        console.error(e)
-        document.querySelector('#loading').innerHTML =
-          '房間載入失敗，請確認瀏覽器支援 WebGL 2 並開啟硬體加速。<button onclick="location.reload()">重新載入</button>'
-      })
+      // GitHub Pages serves this file without Vite. Send raw HTML to the built site.
+      if (!import.meta.env) {
+        location.replace('./play/' + location.search + location.hash)
+      } else {
+        import('/src/main.js').catch((e) => {
+          console.error(e)
+          document.querySelector('#loading').innerHTML =
+            '房間載入失敗，請確認瀏覽器支援 WebGL 2 並開啟硬體加速。<button onclick="location.reload()">重新載入</button>'
+        })
+      }
     </script>
   </body>
 </html>

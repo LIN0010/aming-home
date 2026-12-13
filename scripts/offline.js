@@ -8,7 +8,8 @@ function asset(pattern) {
 }
 const js = asset(/^main-.*\.js$/)
 const html = read('index.html')
-  .replace('<link rel="stylesheet" href="/src/style.css" />', () => '<style>' + asset(/\.css$/) + '</style>')
+  .replace('if (!import.meta.env)', 'if (false)')
+  .replace('<link rel="stylesheet" href="./src/style.css" />', () => '<style>' + asset(/\.css$/) + '</style>')
   .replace("import('/src/main.js')", () => 'Promise.resolve().then(()=>{\n' + js.replaceAll('</script', '<\\/script') + '\n})')
   .replace('</body>', () => '<!--\n' + read('public/licenses.txt') + '\n-->\n</body>')
 writeFileSync('dist/aming-home.html', html)
