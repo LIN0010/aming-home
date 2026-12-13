@@ -21,7 +21,11 @@ test('slide along furniture without crossing walls', () => {
   for (const side of [-1, 1])
     for (const forward of [-1, 1]) {
       advance(p, [], 0, side, forward, 10)
-      assert.ok(Math.abs(p.x) <= 2.6721 && Math.abs(p.z) <= 2.0721)
+      assert.ok(
+        Math.abs(p.x) <= 3.8241 &&
+          p.z <= 3.8241 &&
+          p.z >= (p.x < -0.624 ? -3.8241 : -5.0241),
+      )
     }
 })
 test('yaw and diagonal speed', () => {

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <canvas id="world" aria-label="阿明的 3D 房間"></canvas>
+    <canvas id="world" aria-label="阿明的 3D 住宅"></canvas>
     <div id="markers"></div>
     <header>
       <div class="brand">
@@ -90,6 +90,7 @@
     <button id="log">
       <i data-lucide="book-open"></i>探索紀錄<span id="count"></span>
     </button>
+    <button hidden id="doorAction" class="pill"></button>
     <div id="toast" role="status"></div>
     <dialog>
       <button id="close" aria-label="關閉"><i data-lucide="x"></i></button>
@@ -104,7 +105,7 @@
         import('/src/main.js').catch((e) => {
           console.error(e)
           document.querySelector('#loading').innerHTML =
-            '房間載入失敗，請確認瀏覽器支援 WebGL 2 並開啟硬體加速。<button onclick="location.reload()">重新載入</button>'
+            '住宅載入失敗，請確認瀏覽器支援 WebGL 2 並開啟硬體加速。<button onclick="location.reload()">重新載入</button>'
         })
       }
     </script>

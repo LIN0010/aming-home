@@ -6,6 +6,7 @@ export function seatedFigure(chair) {
   const body = group(new T.Group(), '坐姿比例木偶')
   body.position.copy(chair.position)
   body.rotation.copy(chair.rotation)
+  body.scale.copy(chair.scale)
   const maple = wood(0xe5af72),
     joint = wood(oak)
   function limb(start, end, r) {
@@ -13,7 +14,14 @@ export function seatedFigure(chair) {
       b = new T.Vector3(...end)
     const axis = b.clone().sub(a),
       center = a.lerp(b, 0.5)
-    const part = cyl(body, maple, ...center.toArray(), r * 0.81, axis.length(), r)
+    const part = cyl(
+      body,
+      maple,
+      ...center.toArray(),
+      r * 0.81,
+      axis.length(),
+      r,
+    )
     part.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis.normalize())
     ball(body, joint, ...end, r * 0.86, r * 0.86, r * 0.86)
   }

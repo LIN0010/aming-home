@@ -2,3 +2,11 @@
 阿明的小窩｜可探索的 3D 鐵道生活空間
 
 [開啟遊戲](https://lin0010.github.io/aming-home/play/) · [開發與驗收指南](GUIDE.md)
+
+## 一樓住宅 v5
+
+![微縮視角的一樓](docs/v5/overview.webp)
+
+[玄關](docs/v5/entry.webp) · [客廳](docs/v5/living.webp) · [臥室](docs/v5/bedroom.webp) · [廚房](docs/v5/kitchen.webp) · [乾區](docs/v5/dry.webp) · [濕區](docs/v5/wet.webp) · [陽台](docs/v5/balcony.webp) · [列車](docs/v5/train.webp) · [樓梯](docs/v5/stairs.webp) · [平台](docs/v5/landing.webp) · [手機](docs/v5/mobile5.webp)
+
+GitHub Pages 只發布 main。要在合併前驗收分支，切換到 PR 的分支後執行 `npm ci`、`npm run dev`，或執行 `npm run offline` 產生單檔網頁。詳細路線、尺寸和存檔方式見 [GUIDE.md](GUIDE.md)。
