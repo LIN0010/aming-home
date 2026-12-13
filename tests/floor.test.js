@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  walls,
   doors,
   doorIds,
   spawn,
@@ -32,37 +33,60 @@ function trip(positions, open = {}) {
 }
 test('walk from entry into living room, kitchen, bedroom, dry zone, wet zone and balcony', () => {
   const hall = [
-    [3.23, 0.35],
-    [-0.76, 0.35],
+    [3.97, 1.19],
+    [2.46, 1.19],
+    [2.46, 0.8],
+    [-1.735, 0.8],
   ]
-  trip([...hall, [-0.76, 1.15], [-0.76, 2.69], [1.36, 2.69]])
   trip([
-    [3.23, 0.35],
-    [1.15, 0.35],
-    [1.15, -0.945],
+    ...hall,
+    [-4.32, 0.8],
+    [-0.45, 0.8],
+    [-0.45, 3.25],
+    [0.025, 3.25],
+    [0.025, 3.77],
+    [3.97, 3.77],
   ])
   trip(
-    [...hall, [-0.76, -0.421], [-1.43, -0.421], [-1.43, -1.91], [-2.09, -1.91]],
+    [
+      ...hall,
+      [-1.735, -1.225],
+      [-2.36, -1.225],
+      [-2.36, -3.09],
+      [-3.53, -3.09],
+    ],
     { bedroom: 1 },
   )
-  const dry = [
-    [3.23, 2.63],
-    [-2.71, 2.63],
-  ]
-  trip(dry, { bathroom: 1 })
-  trip([...dry, [-2.105, 2.63], [-2.105, 1.439], [-3.38, 1.439]], {
-    bathroom: 1,
-    shower: 1,
-  })
+  const dry = [...hall, [-1.735, 2.68]]
+  trip([...dry, [-2.91, 2.68], [-4.22, 2.68]], { bathroom: 1 })
+  trip([...dry, [-1.735, 4.46], [-3.56, 4.46], [-3.56, 3.5],
+    [-1.735, 3.5], [-1.735, 0.8]], { bathroom: 1, shower: 1 })
   trip(
     [
-      [3.23, 0.35],
-      [2.056, 0.35],
-      [2.056, -4.64],
-      [0.66, -4.64],
+      [3.97, 1.19],
+      [2.46, 1.19],
+      [2.46, -4.6],
+      [0.92, -4.6],
     ],
     { balcony: 1 },
   )
+})
+test('V6 corridor, bedroom footprint and bedside aisle', () => {
+  assert.ok(
+    Math.abs(
+      rectangle(walls.bathNorth)[2] - rectangle(walls.bedroomSouth)[3] - 1.5,
+    ) < 1e-6,
+  )
+  assert.equal(rectangle(walls.bedroomEast)[2], -5.2)
+  assert.deepEqual(furniture.bed.slice(2), [1.6, 2.1])
+  assert.ok(Math.abs(rectangle(furniture.bed)[3] - rectangle(walls.bedroomSouth)[2]) < 1e-6)
+  assert.ok(
+    rectangle(furniture.luggage)[0] - rectangle(furniture.bed)[1] > 0.85,
+  )
+  for (const key of ['desk', 'bed', 'chair', 'luggage', 'shelf']) {
+    const [x, z] = furniture[key]
+    assert.equal(free(x, z), false, key)
+  }
 })
 test('four closed leaves block the passage, open leaves keep their own collision', () => {
   for (const id of doorIds) {
@@ -85,7 +109,7 @@ test('four closed leaves block the passage, open leaves keep their own collision
       false,
     )
   }
-  assert.equal(safeSwing('bedroom', { x: -1.41, z: -1.22 }), false)
+  assert.equal(safeSwing('bedroom', { x: -1.73, z: -0.5 }), false)
 })
 test('no intersecting furniture footprints or door sweeps through furniture', () => {
   const entries = Object.entries(furniture)
@@ -110,13 +134,13 @@ test('no intersecting furniture footprints or door sweeps through furniture', ()
   }
 })
 test('stair climb and descent, rails, balcony isolation, flat landing', () => {
-  const path = [[3.32, spawn.z]]
+  const path = [[4.05, spawn.z]]
   for (let i = 0; i <= stairs.count; i++) {
-    const z = stairs.foot - i * 0.2
-    path.push([3.32, z])
-    assert.ok(Math.abs(elevation(3.32, z) - i * 0.17) < 1e-6)
+    const z = stairs.foot - (i * (stairs.foot - stairs.landing)) / stairs.count
+    path.push([4.05, z])
+    assert.ok(Math.abs(elevation(4.05, z) - i * 0.17) < 1e-6)
   }
-  path.push([3.32, -3.55])
+  path.push([4.05, -3.55])
   const top = trip(path)
   assert.equal(elevation(3.81, -4.68), 0)
   assert.equal(elevation(top.x, top.z), stairs.rise)
@@ -127,7 +151,7 @@ test('stair climb and descent, rails, balcony isolation, flat landing', () => {
   ]) {
     const p = { ...top }
     advance(p, fixed, 0, x, z, 3, doorPanels({ balcony: 1 }))
-    assert.ok(p.x > 3 && p.x < 3.84 && p.z > -3.8 && p.z < -3.11)
+    assert.ok(p.x > 3.77 && p.x < 4.63 && p.z > -3.8 && p.z < -3.11)
   }
   const end = trip([...path, ...path.slice(0, -1).reverse()])
   assert.equal(elevation(end.x, end.z), 0)
@@ -155,4 +179,23 @@ test('legacy saves are imported without obsolete coordinates or invalid IDs', ()
     !('x' in state) && free(spawn.x, spawn.z, fixed, doorPanels(state.doors)),
   )
   assert.equal(restore({ getItem: () => '{' }).page, 0)
+})
+
+test('V8 aligned entrances, dry aisle and wet clearance', () => {
+  const { bedroom, bathroom, shower } = doors
+  assert.equal(bathroom.x, bedroom.x)
+  assert.equal(bathroom.length, bedroom.length)
+  assert.ok(shower.x <= bathroom.x && shower.x + shower.length >= bathroom.x + bathroom.length)
+  assert.deepEqual(furniture.bath.slice(2), [0.8, 1.9])
+  const glass = rectangle(walls.showerGlass)
+  assert.ok(glass[2] - rectangle(furniture.sink)[3] > 0.6)
+  assert.equal(furniture.wc[1], furniture.sink[1])
+  assert.ok(glass[2] - rectangle(furniture.wc)[3] > 0.6)
+  assert.ok(rectangle(furniture.bath)[2] - glass[3] > 0.08)
+  for (const id of ['sink', 'wc', 'bath']) {
+    const [x, z] = furniture[id]
+    assert.equal(free(x, z), false)
+  }
+  for (const x of [-2.01, -1.755, -1.5])
+    trip([[3.97, 1.19], [2.46, 1.19], [2.46, 0.8], [x, 0.8], [x, 4.46]], { bathroom: 1, shower: 1 })
 })

@@ -100,7 +100,7 @@ function stack(g, x, y, z, n) {
 }
 const shelf = furnishing('shelf', '藏書架')
 shelf.rotation.y = -Math.PI / 2
-shelf.scale.set(1, 0.96, 0.7)
+shelf.scale.set(1.29, 0.95, 0.77)
 
 shade(shelf, 0, 0.004, 0, 1.59, 0.78)
 for (let x of [-0.664, 0.664])
@@ -127,8 +127,9 @@ for (let i = 0; i <= 4; i++) {
 }
 plant(shelf, -0.42, 2.104, 0, 0.678)
 stack(shelf, 0.32, 2.104, 0, 3)
-const bed = furnishing('bed', '單人床')
-bed.scale.set(0.81, 0.93, 0.786)
+const bed = furnishing('bed', '雙人床')
+bed.rotation.y = Math.PI
+bed.scale.set(1.6 / 1.57, 0.93, 2.1 / 2.562)
 
 shade(bed, 0, 0.004, 0, 1.71, 2.83, 0.74)
 legs(bed, 0.64, 1.115, 0.3, 0.136)
@@ -189,8 +190,8 @@ for (let i = -11; i <= 11; i++)
   box(bed, ivory, i * 0.064, 0.776, 1.106, 0.019, 0.018, 0.087, 0.007)
 box(bed, wood(walnut), 0, 0.393, 1.2, 1.526, 0.429, 0.135, 0.034)
 box(bed, wood(oak), 0, 0.617, 1.2, 1.558, 0.069, 0.16, 0.024)
-const carpet = group(room, '織毯', 1.135, 0, -1.81)
-carpet.scale.set(1, 0.96, 0.97)
+const carpet = group(room, '織毯', 1.2, 0, -1.49)
+carpet.scale.set(1.31, 0.96, 1.2)
 box(carpet, 0x83421d, 0, 0.012, 0, 2.64, 0.021, 2.125, 0.01)
 plane(carpet, mat(0xffffff, rug), 0, 0.024, 0, 2.634, 2.12).rotation.x =
   -Math.PI / 2
@@ -205,8 +206,8 @@ function frame(p, x, y, z, w, h, pic, angle = 0) {
   plane(g, mat(0xffffff, pic), 0, 0, 0.036, w - 0.147, h - 0.147)
   return g
 }
-frame(west, -3.96, 1.75, -3.09, 0.866, 1.147, poster, Math.PI / 2)
-const photos = group(west, '沿線照片', -3.96, 1.77, -1.8)
+frame(west, -4.76, 1.75, -3.68, 0.866, 1.147, poster, Math.PI / 2)
+const photos = group(west, '沿線照片', -4.76, 1.77, -1.69)
 photos.scale.setScalar(0.77)
 photos.rotation.y = Math.PI / 2
 line(
@@ -266,7 +267,7 @@ for (let a of [-2.21, 2.08])
   ).rotation.y = a
 ball(clock, rust, 0, 0.11, 0, 0.027, 0.02, 0.027)
 const desk = furnishing('desk', '寫字桌')
-desk.scale.set(0.75, 0.91, 0.655)
+desk.scale.set(2.4 / 2.584, 0.91, 0.68 / 0.988)
 
 shade(desk, 0, 0.004, 0, 2.652, 1.245, 0.4)
 legs(desk, 1.14, 0.349, 0.802, 0.108)
@@ -277,7 +278,7 @@ for (let x of [-0.783, 0, 0.783]) {
   ball(desk, brass, x, 0.677, 0.466, 0.039, 0.031, 0.028)
 }
 export const seat = furnishing('chair', '椅子')
-seat.scale.setScalar(0.83)
+seat.scale.setScalar(0.86)
 seat.rotation.y = -0.07
 
 legs(seat, 0.211, 0.217, 0.472, 0.059)
@@ -326,7 +327,7 @@ box(letter, ivory, 0, 0, 0, 0.29, 0.009, 0.156)
 box(letter, green, 0.107, 0.006, -0.048, 0.041, 0.006, 0.046)
 for (let i = 0; i < 3; i++)
   box(letter, dark, -0.021, 0.006, i * 0.021, 0.13, 0.005, 0.006)
-const radio = group(room, '木殼收音機', 0.635, 0.771, -3.09)
+const radio = group(room, '木殼收音機', 1.07, 0.771, -3.15)
 radio.scale.setScalar(0.8)
 shade(radio, 0, 0.004, 0, 0.654, 0.37)
 box(radio, wood(walnut), 0, 0.185, 0, 0.638, 0.37, 0.291, 0.041)
@@ -385,9 +386,9 @@ for (let i = 0; i < 5; i++)
     0.258,
   ).rotation.z = (2 - i) * 0.182
 plant(desk, 0.875, 0.882, -0.291, 0.33)
-const luggage = group(room, '皮革旅行箱', -3.11, 0.734, -1.452)
-luggage.scale.setScalar(0.62)
-luggage.rotation.y = -0.055
+const luggage = furnishing('luggage', '皮革旅行箱')
+luggage.scale.setScalar(0.73)
+luggage.rotation.y = -Math.PI / 2
 
 shade(luggage, 0, 0.004, 0, 1.27, 0.9, 0.63)
 box(luggage, 0x8d4020, 0, 0.247, 0, 1.078, 0.49, 0.663, 0.068)
