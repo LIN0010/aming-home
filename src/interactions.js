@@ -1,3 +1,6 @@
+import { labels, restore, saveKey } from './save'
+import { doors } from './plan'
+export { labels }
 import {
   createIcons,
   Sun,
@@ -37,26 +40,8 @@ const icons = {
 }
 const $ = (q) => document.querySelector(q)
 const icon = (name) => '<i data-lucide="' + name + '"></i>'
-const key = 'aming-room-v1'
-export const state = {
-  rain: false,
-  night: false,
-  lamp: true,
-  radio: false,
-  seen: [],
-  volume: 42,
-  page: 0,
-}
-try {
-  Object.assign(state, JSON.parse(localStorage.getItem(key)))
-} catch {}
-export const labels = {
-  lamp: '檯燈',
-  radio: '收音機',
-  diary: '日記',
-  photo: '照片',
-  ticket: '車票',
-}
+export const state = restore({ getItem: (key) => localStorage.getItem(key) })
+let canToggle
 let timer,
   lighting,
   muted = true
@@ -74,7 +59,8 @@ function update() {
     (state.rain ? '雨天' : '晴天')
   $('#day').title = state.night ? '切換白天' : '切換夜晚'
   $('#rain').title = state.rain ? '切換晴天' : '切換雨天'
-  $('#count').textContent = state.seen.length + ' / 5'
+  $('#count').textContent =
+    state.seen.length + ' / ' + Object.keys(labels).length
   $('#audio').innerHTML = $('#mute').innerHTML = icon(
     muted || !state.volume ? 'volume-x' : 'volume-2',
   )
@@ -83,7 +69,7 @@ function update() {
   createIcons({ icons })
   lighting()
   try {
-    localStorage.setItem(key, JSON.stringify(state))
+    localStorage.setItem(saveKey, JSON.stringify(state))
   } catch {
     toast('此瀏覽器無法保存進度')
   }
@@ -112,8 +98,18 @@ const pages = [
   ],
 ]
 export function interact(id) {
+  if (doors[id]) {
+    if (!canToggle(id)) {
+      toast('請稍微退後，讓出門片空間')
+      return
+    }
+    state.doors[id] = !state.doors[id]
+    toast(doors[id].name + (state.doors[id] ? '已開啟' : '已關閉'))
+    update()
+    return
+  }
   if (!state.seen.includes(id)) state.seen.push(id)
-  if (id === 'lamp' || id === 'radio') {
+  if (id === 'lamp' || id === 'radio' || id === 'tv') {
     state[id] = !state[id]
     if (id === 'radio' && state.radio) muted = false
     toast(labels[id] + (state[id] ? '已開啟' : '已關閉'))
@@ -154,7 +150,8 @@ export function interact(id) {
   }
   update()
 }
-export function bind(mode, reset, apply) {
+export function bind(mode, reset, apply, allow) {
+  canToggle = allow
   lighting = apply
   function switchView(walk) {
     mode(walk)
@@ -197,7 +194,7 @@ export function bind(mode, reset, apply) {
   })
   $('#help').onclick = () => {
     show(
-      '<h2>探索小窩</h2><p>微縮視角　拖曳旋轉，滾輪或雙指縮放。按下 ↺ 可回到預設視角。</p><p>第一人稱　用 WASD 或左下搖桿移動，拖曳畫面環視。</p><p>點選白點或物件，開關檯燈與收音機、翻閱日記、查看照片與車票。</p><p>右上角可切換日夜、晴雨。點喇叭開啟環境音，面板內可靜音與調整音量。</p><button id="pose" class="action">' +
+      '<h2>探索小窩</h2><p>微縮視角　拖曳旋轉，滾輪或雙指縮放。按下 ↺ 可回到預設視角。</p><p>第一人稱　用 WASD 或左下搖桿移動，拖曳畫面環視。</p><p>從玄關直走可上下樓梯，往左走向客廳與廚房。點菱形門標開門，或靠近門口按 E。白點可操作電視、收音機與臥室物品。</p><p>右上角可切換日夜、晴雨。點喇叭開啟環境音，面板內可靜音與調整音量。</p><button id="pose" class="action">' +
         (state.pose ? '隱藏' : '顯示') +
         '坐姿木偶</button>',
     )

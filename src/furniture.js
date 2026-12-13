@@ -1,3 +1,4 @@
+import { west, north } from './environment'
 import * as T from 'three'
 import {
   room,
@@ -20,7 +21,7 @@ import {
   mesh,
   rand,
   canvas,
-  block,
+  furnishing,
   target,
 } from './model'
 import { photo, poster, rug, landscape } from './art'
@@ -97,8 +98,10 @@ function stack(g, x, y, z, n) {
     box(b, ivory, 0, 0.031, 0.012, 0.31, 0.042, 0.207)
   }
 }
-const shelf = group(room, '藏書架', -1.94, 0, -1.912)
-block(-1.94, -1.912, 1.42, 0.58)
+const shelf = furnishing('shelf', '藏書架')
+shelf.rotation.y = -Math.PI / 2
+shelf.scale.set(1, 0.96, 0.7)
+
 shade(shelf, 0, 0.004, 0, 1.59, 0.78)
 for (let x of [-0.664, 0.664])
   box(shelf, wood(walnut), x, 1.038, 0, 0.076, 2.076, 0.496, 0.012)
@@ -124,8 +127,9 @@ for (let i = 0; i <= 4; i++) {
 }
 plant(shelf, -0.42, 2.104, 0, 0.678)
 stack(shelf, 0.32, 2.104, 0, 3)
-const bed = group(room, '單人床', -1.966, 0, 0.535)
-block(-1.966, 0.535, 1.48, 2.55)
+const bed = furnishing('bed', '單人床')
+bed.scale.set(0.81, 0.93, 0.786)
+
 shade(bed, 0, 0.004, 0, 1.71, 2.83, 0.74)
 legs(bed, 0.64, 1.115, 0.3, 0.136)
 box(bed, wood(oak), 0, 0.292, 0, 1.474, 0.23, 2.446, 0.044)
@@ -185,7 +189,8 @@ for (let i = -11; i <= 11; i++)
   box(bed, ivory, i * 0.064, 0.776, 1.106, 0.019, 0.018, 0.087, 0.007)
 box(bed, wood(walnut), 0, 0.393, 1.2, 1.526, 0.429, 0.135, 0.034)
 box(bed, wood(oak), 0, 0.617, 1.2, 1.558, 0.069, 0.16, 0.024)
-const carpet = group(room, '織毯', 0.255, 0, 0.657)
+const carpet = group(room, '織毯', 1.135, 0, -1.81)
+carpet.scale.set(1, 0.96, 0.97)
 box(carpet, 0x83421d, 0, 0.012, 0, 2.64, 0.021, 2.125, 0.01)
 plane(carpet, mat(0xffffff, rug), 0, 0.024, 0, 2.634, 2.12).rotation.x =
   -Math.PI / 2
@@ -200,8 +205,9 @@ function frame(p, x, y, z, w, h, pic, angle = 0) {
   plane(g, mat(0xffffff, pic), 0, 0, 0.036, w - 0.147, h - 0.147)
   return g
 }
-frame(room, -2.802, 1.99, -0.754, 0.866, 1.147, poster, Math.PI / 2)
-const photos = group(room, '沿線照片', -2.775, 1.965, 0.869)
+frame(west, -3.96, 1.75, -3.09, 0.866, 1.147, poster, Math.PI / 2)
+const photos = group(west, '沿線照片', -3.96, 1.77, -1.8)
+photos.scale.setScalar(0.77)
 photos.rotation.y = Math.PI / 2
 line(
   photos,
@@ -229,7 +235,7 @@ for (let i = -1; i <= 1; i++) {
   box(f, wood(oak), 0, 0.238, 0.019, 0.052, 0.13, 0.034, 0.009)
 }
 target('photo', photos, 0, 0.019, 0.067)
-const clock = group(room, '車站掛鐘', 2.224, 2.244, -2.153)
+const clock = group(north, '車站掛鐘', -0.28, 1.99, -3.876)
 clock.rotation.x = Math.PI / 2
 cyl(clock, dark, 0, 0, 0, 0.327, 0.104)
 cyl(clock, brass, 0, 0.056, 0, 0.302, 0.016)
@@ -259,17 +265,9 @@ for (let a of [-2.21, 2.08])
     0.19,
   ).rotation.y = a
 ball(clock, rust, 0, 0.11, 0, 0.027, 0.02, 0.027)
-shade(room, -1.93, 1.086, -2.24, 1.69, 2.31, 0.46).rotation.x = 0
-shade(room, 0.3, 0.476, -2.24, 2.9, 1.04, 0.38).rotation.x = 0
-shade(room, -2.73, 0.009, 0.34, 0.38, 3.5, 0.54)
-shade(room, -2.821, 0.54, 0.476, 2.6, 1.18, 0.31).rotation.set(
-  0,
-  Math.PI / 2,
-  0,
-)
-plant(room, 2.303, 0, -1.641, 1.498)
-const desk = group(room, '寫字桌', 0.358, 0, -1.661)
-block(0.358, -1.661, 2.554, 0.965)
+const desk = furnishing('desk', '寫字桌')
+desk.scale.set(0.75, 0.91, 0.655)
+
 shade(desk, 0, 0.004, 0, 2.652, 1.245, 0.4)
 legs(desk, 1.14, 0.349, 0.802, 0.108)
 box(desk, wood(walnut), 0, 0.681, 0, 2.426, 0.217, 0.837, 0.017)
@@ -278,9 +276,10 @@ for (let x of [-0.783, 0, 0.783]) {
   box(desk, wood(oak), x, 0.676, 0.422, 0.75, 0.181, 0.047, 0.016)
   ball(desk, brass, x, 0.677, 0.466, 0.039, 0.031, 0.028)
 }
-export const seat = group(room, '椅子', 0.357, 0, -0.688)
-seat.rotation.y = -0.304
-block(0.357, -0.688, 0.715, 0.696)
+export const seat = furnishing('chair', '椅子')
+seat.scale.setScalar(0.83)
+seat.rotation.y = -0.07
+
 legs(seat, 0.211, 0.217, 0.472, 0.059)
 box(seat, wood(oak), 0, 0.467, 0, 0.593, 0.089, 0.551, 0.025)
 box(seat, green, 0, 0.537, 0, 0.554, 0.093, 0.533, 0.044)
@@ -327,7 +326,8 @@ box(letter, ivory, 0, 0, 0, 0.29, 0.009, 0.156)
 box(letter, green, 0.107, 0.006, -0.048, 0.041, 0.006, 0.046)
 for (let i = 0; i < 3; i++)
   box(letter, dark, -0.021, 0.006, i * 0.021, 0.13, 0.005, 0.006)
-const radio = group(desk, '木殼收音機', 0.81, 0.88, -0.14)
+const radio = group(room, '木殼收音機', 0.635, 0.771, -3.09)
+radio.scale.setScalar(0.8)
 shade(radio, 0, 0.004, 0, 0.654, 0.37)
 box(radio, wood(walnut), 0, 0.185, 0, 0.638, 0.37, 0.291, 0.041)
 box(radio, 0xd5a460, 0, 0.188, 0.146, 0.583, 0.294, 0.019, 0.009)
@@ -352,7 +352,7 @@ line(
 )
 target('radio', radio, 0, 0.298, 0.126)
 stack(desk, -0.561, 0.88, -0.234, 2)
-const journal = group(desk, '阿明的日記', -0.136, 0.88, 0.218)
+const journal = group(desk, '阿明的日記', 0.246, 0.88, 0.218)
 journal.rotation.y = 0.144
 shade(journal, 0, 0.004, 0, 0.603, 0.398)
 box(journal, 0x743a21, 0, 0.012, 0, 0.552, 0.026, 0.356, 0.017)
@@ -372,15 +372,23 @@ for (let s of [-1, 1]) {
 }
 box(journal, rust, 0, 0.08, 0.087, 0.017, 0.006, 0.272)
 target('diary', journal, 0, 0.116, 0)
-cyl(desk, green, 0.402, 0.986, 0.216, 0.086, 0.208, 0.074)
-cyl(desk, dark, 0.402, 1.092, 0.216, 0.075, 0.01)
+cyl(desk, green, 0.885, 0.986, 0.216, 0.086, 0.208, 0.074)
+cyl(desk, dark, 0.885, 1.092, 0.216, 0.075, 0.01)
 for (let i = 0; i < 5; i++)
-  cyl(desk, colors[i], 0.4 + i * 0.018, 1.147, 0.208, 0.009, 0.258).rotation.z =
-    (2 - i) * 0.182
-plant(desk, 0.202, 0.882, -0.291, 0.33)
-const luggage = group(room, '皮革旅行箱', 2.069, 0, 1.354)
-luggage.rotation.y = -0.22
-block(2.069, 1.354, 1.238, 0.936)
+  cyl(
+    desk,
+    colors[i],
+    0.87 + i * 0.018,
+    1.147,
+    0.208,
+    0.009,
+    0.258,
+  ).rotation.z = (2 - i) * 0.182
+plant(desk, 0.875, 0.882, -0.291, 0.33)
+const luggage = group(room, '皮革旅行箱', -3.11, 0.734, -1.452)
+luggage.scale.setScalar(0.62)
+luggage.rotation.y = -0.055
+
 shade(luggage, 0, 0.004, 0, 1.27, 0.9, 0.63)
 box(luggage, 0x8d4020, 0, 0.247, 0, 1.078, 0.49, 0.663, 0.068)
 box(luggage, 0xad5a2d, 0, 0.418, 0, 1.09, 0.185, 0.688, 0.05)
@@ -418,3 +426,5 @@ for (let x of [-0.114, 0.086])
 for (let z of [-0.039, 0, 0.031])
   box(ticket, walnut, 0, 0.007, z, 0.117, 0.003, 0.011)
 target('ticket', ticket, 0, 0.042, 0)
+
+export { plant, legs, books, stack, frame }

@@ -1,3 +1,4 @@
+import { passTrain } from './railway'
 import * as T from 'three'
 import {
   room,
@@ -18,85 +19,244 @@ import {
   rand,
   canvas,
 } from './model'
-import { landscape, poster } from './art'
-export const interior = group(new T.Group(), '第一人稱牆面')
-const shell = group(room, '木構房間'),
-  wall = 0xffedcc
-box(shell, wood(walnut), 0, -0.195, 0, 5.98, 0.31, 4.78, 0.07)
-box(shell, wood(0xd89757), 0, -0.09, 0, 6, 0.09, 4.8, 0.025)
-box(shell, wood(dark), 0, -0.04, 0, 5.76, 0.06, 4.55)
-for (let i = 0; i < 18; i++) {
-  let z = -2.125 + i * 0.25,
-    x = -2.85
-  while (x < 2.84) {
-    let l = Math.min(2.85 - x, 1.3 + rand() * 1.9)
-    if (2.85 - x - l < 0.35) l = 2.85 - x
+import { landscape } from './art'
+import { walls, stairs } from './plan.js'
+export const interior = group(new T.Group(), '室內天花與遠景')
+export const north = group(new T.Group(), '北側窗牆')
+export const east = group(new T.Group(), '樓梯外牆')
+export const south = group(new T.Group(), '大門外牆')
+export const west = group(new T.Group(), '相片外牆')
+export const partitions = group(new T.Group(), '室內隔間')
+const shell = group(room, '一樓基座')
+const wall = 0xffedcc
+box(shell, wood(walnut), 0, -0.205, 0, 8.32, 0.34, 8.32, 0.065)
+box(shell, wood(0xd89757), 0, -0.09, 0, 8.35, 0.09, 8.35, 0.022)
+box(shell, wood(0x854629), 0, -0.044, 0, 8.22, 0.059, 8.22)
+for (let i = 0; i < 32; i++) {
+  const z = -3.875 + i * 0.25
+  for (let x = -4; x < 3.999; ) {
+    let l = Math.min(4 - x, 1.45 + rand() * 2)
+    if (4 - x - l < 0.43) l = 4 - x
     box(
       shell,
       wood([0xdf9959, 0xeeb16d, 0xd99456, 0xe9a460][i % 4]),
       x + l / 2,
       -0.035,
       z,
-      l - 0.003,
+      l - 0.004,
       0.07,
       0.249,
-      0.006,
+      0.005,
     )
     x += l
   }
 }
-function buildWall(p, name, x, z, rotation, width, window = false) {
-  let g = group(p, name, x, 0, z)
-  g.rotation.y = rotation
-  const panel = (x, y, w, h) => box(g, wall, x, y, -0.075, w, h, 0.15)
-  if (window) {
-    panel(-1.84, 1.5, 2.02, 3)
-    panel(2.14, 1.5, 1.42, 3)
-    panel(0.3, 0.51, 2.26, 1.02)
-    panel(0.3, 2.79, 2.26, 0.42)
-  } else panel(0, 1.5, width, 3)
-  box(g, wood(oak), 0, 3, -0.06, width + 0.12, 0.1, 0.21, 0.02)
-  for (let i = 0; i < 22; i++)
+function tile(name, x, z, w, d, color, n, m, y) {
+  const g = group(shell, name, x, y, z)
+  box(g, 0xfff4d9, 0, -0.015, 0, w, 0.025, d)
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      box(
+        g,
+        color,
+        ((i + 0.5) * w) / n - w / 2,
+        -0.01,
+        ((j + 0.5) * d) / m - d / 2,
+        w / n - 0.009,
+        0.02,
+        d / m - 0.009,
+      )
+    }
+}
+tile('玄關石磚', 3.22, 2.48, 1.56, 3.04, 0xccaf91, 4, 8, 0.011)
+tile('浴室乾區', -2.8, 3, 2.4, 2, 0xc6d7cf, 8, 7, 0.014)
+tile('浴室濕區', -2.8, 0.97, 2.4, 2.07, 0x79aaa8, 8, 7, 0.014)
+box(shell, wood(walnut), 1.6, -0.16, -4.63, 4.94, 0.26, 1.26, 0.029)
+tile('陽台磚', 1.6, -4.6, 4.8, 1.2, 0xc29167, 12, 3, 0.003)
+function railing(x, z, width, angle) {
+  const rail = group(shell, '陽台欄杆', x, 0, z)
+  rail.rotation.y = angle
+  for (let y of [0.11, 1.03])
+    box(rail, wood(walnut), 0, y, 0, width + 0.06, 0.086, 0.089, 0.015)
+  const n = Math.ceil(width / 0.15)
+  for (let i = 0; i <= n; i++)
     box(
-      g,
-      wood(i % 2 ? 0xbf8353 : 0xb87b4d),
-      ((i - 10.5) * width) / 22,
-      0.4,
-      0.016,
-      width / 22 - 0.005,
-      0.8,
-      0.04,
-      0.006,
+      rail,
+      0x455554,
+      (i * width) / n - width / 2,
+      0.54,
+      0,
+      i % 4 ? 0.024 : 0.054,
+      1,
+      0.043,
     )
-  for (let y of [0.075, 0.8])
-    box(g, wood(walnut), 0, y, 0.05, width, 0.104, 0.1, 0.015)
+}
+railing(1.6, -5.17, 4.8, 0)
+for (let x of [-0.8, 4]) railing(x, -4.6, 1.2, Math.PI / 2)
+const H = stairs.rise
+function panel(g, x, z, w, d, h = H, y = 0, tint = wall) {
+  box(g, tint, x, y + h / 2, z, w, h, d)
+}
+function outside(parent, name, x, z, angle, holes = []) {
+  const g = group(parent, name, x, 0, z)
+  g.rotation.y = angle
+  const trim = group(shell, '外牆踢腳', x, 0, z)
+  trim.rotation.y = angle
+  let start = -4
+  for (const [a, b, sill, top] of [...holes, [4, 4, 0, 0]]) {
+    if (a > start) panel(g, (a + start) / 2, -0.065, a - start, 0.13)
+    if (b > a) {
+      if (sill) panel(g, (a + b) / 2, -0.065, b - a, 0.13, sill)
+      const header = a === 0.18 ? group(interior, '陽台過梁', 0, 0, -4) : g
+      panel(header, (a + b) / 2, -0.065, b - a, 0.13, H - top, top)
+      for (let k of [a, b])
+        box(header, wood(walnut), k, top / 2, -0.02, 0.07, top, 0.15, 0.01)
+      box(
+        header,
+        wood(oak),
+        (a + b) / 2,
+        top,
+        -0.02,
+        b - a + 0.1,
+        0.08,
+        0.17,
+        0.01,
+      )
+    }
+    start = b
+  }
+  for (const [a, b] of angle === 0
+    ? [
+        [-4, 0.18],
+        [2.8, 4],
+      ]
+    : angle === Math.PI
+      ? [
+          [-4, -3.59],
+          [-2.71, 4],
+        ]
+      : [[-4, 4]]) {
+    box(
+      trim,
+      wood(walnut),
+      (a + b) / 2,
+      0.075,
+      -0.042,
+      b - a,
+      0.15,
+      0.155,
+      0.008,
+    )
+  }
+  if (angle === 0) {
+    box(g, wood(oak), -1.975, H, -0.062, 4.3, 0.104, 0.174, 0.012)
+    box(g, wood(oak), 3.46, H, -0.062, 1.326, 0.104, 0.174, 0.012)
+  } else box(g, wood(oak), 0, H, -0.062, 8.25, 0.104, 0.174, 0.012)
   for (let s of [-1, 1])
-    box(
-      g,
-      wood(0x96542c),
-      s * (width / 2 + 0.035),
-      1.5,
-      -0.04,
-      0.17,
-      3.08,
-      0.19,
-      0.016,
-    )
-  shade(g, 0, 0.003, 0.085, width * 0.84, 0.22, 0.46)
+    box(g, wood(walnut), s * 4.038, H / 2, -0.054, 0.139, H, 0.163, 0.012)
   return g
 }
-buildWall(shell, '窗牆', 0, -2.25, 0, 5.7, true)
-buildWall(shell, '照片牆', -2.85, 0, Math.PI / 2, 4.5)
-const front = buildWall(interior, '房門牆', 0, 2.25, Math.PI, 5.7)
-const right = buildWall(interior, '側牆', 2.85, 0, -Math.PI / 2, 4.5)
-box(interior, wall, 0, 3.09, 0, 6, 0.18, 4.8)
-box(front, wood(dark), -0.1, 1.13, 0.099, 1.14, 2.26, 0.1)
-box(front, wood(oak), -0.1, 1.08, 0.15, 0.98, 2.16, 0.06)
-for (let y of [0.56, 1.57])
-  box(front, wood(walnut), -0.1, y, 0.19, 0.76, 0.83, 0.055, 0.03)
-ball(front, brass, 0.27, 1, 0.245, 0.057, 0.057, 0.057)
-box(right, wood(walnut), 0, 1.68, 0.05, 1.06, 1.42, 0.08)
-plane(right, mat(0xffffff, poster), 0, 1.68, 0.095, 0.97, 1.33)
+outside(north, '北牆', 0, -4, 0, [
+  [-3.67, -1.93, 1.02, 2.36],
+  [0.18, 2.8, 0, 2.31],
+])
+for (const x of [2.71, 3.59])
+  box(shell, wood(oak), x, 0.184, 3.99, 0.09, 0.37, 0.142, 0.009)
+box(shell, brass, 3.15, 0.014, 4, 0.787, 0.028, 0.155)
+const facade = outside(south, '玄關', 0, 4, Math.PI, [
+  [-3.59, -2.71, 0, 2.17],
+  [-1.23, 0.4, 1.19, 2.14],
+])
+outside(west, '西牆', -4, 0, Math.PI / 2)
+const side = outside(east, '樓梯採光', 4, 0, -Math.PI / 2, [
+  [0.79, 2.65, 1.43, 2.54],
+])
+for (let [x, z, angle, w] of [
+  [0, 4, Math.PI, 8],
+  [0, -4, 0, 2.85],
+]) {
+  const base = group(angle ? south : north, '木飾牆', x, 0, z)
+  base.rotation.y = angle
+  for (let i = 0; i < Math.floor(w / 0.2); i++)
+    box(
+      base,
+      wood(i % 2 ? 0xb87b4d : 0xc48a5c),
+      -3.9 + i * 0.2,
+      0.46,
+      0.005,
+      0.197,
+      0.78,
+      0.027,
+      0.004,
+    )
+  box(base, wood(walnut), -4 + w / 2, 0.842, 0.014, w, 0.053, 0.048, 0.008)
+}
+const entrance = group(facade, '玄關大門', -3.15, 0, 0)
+box(entrance, wood(walnut), 0, 1.07, 0.044, 0.84, 2.14, 0.068, 0.012)
+for (let y of [0.62, 1.57])
+  box(entrance, wood(oak), 0, y, 0.091, 0.674, 0.79, 0.038, 0.028)
+box(entrance, brass, 0.315, 1.06, 0.119, 0.064, 0.224, 0.035, 0.014)
+ball(entrance, brass, 0.31, 1.05, 0.171, 0.057, 0.055, 0.054)
+box(interior, wall, -0.57, H + 0.07, 0, 6.86, 0.14, 8.16)
+box(interior, wall, 3.43, H + 0.07, 2.04, 1.14, 0.14, 3.92)
+for (const id of [
+  'bedroomEast',
+  'bedroomSouth',
+  'bedroomJamb',
+  'bathNorth',
+  'bathEast',
+  'bathJamb',
+]) {
+  const [x, z, w, d] = walls[id],
+    wet = id.startsWith('bath')
+  panel(partitions, x, z, w, d, H, 0, wet ? 0xe4e8ce : wall)
+  for (const y of [0.08, H])
+    box(partitions, wood(walnut), x, y, z, w + 0.025, 0.105, d + 0.025, 0.007)
+}
+for (const [x, z, w, d] of [
+  [-1.425, -0.8, 0.85, 0.1],
+  [-1.6, 2.66, 0.1, 0.84],
+]) {
+  panel(partitions, x, z, w, d, H - 2.13, 2.13)
+  box(partitions, wood(oak), x, 2.14, z, w + 0.04, 0.084, d + 0.048)
+}
+for (let x of [-1.87, -0.98])
+  box(partitions, wood(oak), x, 1.066, -0.8, 0.05, 2.13, 0.15)
+for (let z of [2.21, 3.11])
+  box(partitions, wood(oak), -1.6, 1.066, z, 0.119, 2.13, 0.05)
+for (let i = 0; i < 8; i++)
+  for (let j = 0; j < 7; j++) {
+    const color = j === 4 ? 0x528e88 : 0xa1c6bb
+    box(
+      partitions,
+      color,
+      -3.85 + i * 0.3,
+      0.169 + j * 0.3,
+      -0.05,
+      0.295,
+      0.295,
+      0.028,
+    )
+    box(
+      west,
+      color,
+      -3.992,
+      0.169 + j * 0.3,
+      0.115 + i * 0.265,
+      0.025,
+      0.295,
+      0.26,
+    )
+  }
+export function cutaway(walk, az, el) {
+  const overhead = el > 1.22
+  north.visible = walk || (!overhead && Math.cos(az) > 0.04)
+  south.visible = walk || (!overhead && Math.cos(az) < -0.04)
+  east.visible = walk || (!overhead && Math.sin(az) < -0.17)
+  west.visible = walk || (!overhead && Math.sin(az) > -0.17)
+  partitions.scale.y = walk ? 1 : 0.15
+  interior.visible = walk
+}
 // Soft window reflections on the boards and the woven rug.
 const sunlight = canvas(512, 512, (c) => {
   c.filter = 'blur(10px)'
@@ -117,9 +277,10 @@ const glow = new T.MeshBasicMaterial({
   depthWrite: false,
   blending: T.AdditiveBlending,
 })
-export const patch = plane(shell, glow, 0.19, 0.029, 0.436, 3.74, 3.34)
+export const patch = plane(shell, glow, 1.19, 0.029, -2.13, 3.74, 3.34)
 patch.rotation.x = -Math.PI / 2
-const win = group(shell, '鐵道風景窗', 0.3, 1.8, -2.25)
+const win = group(north, '鐵道風景窗', -2.8, 1.69, -4)
+win.scale.set(0.77, 0.86, 0.87)
 for (let s of [-1, 1]) {
   box(win, wood(walnut), s * 1.13, 0, 0.01, 0.115, 1.68, 0.18, 0.015)
   box(win, wood(oak), 0, s * 0.78, 0.01, 2.37, 0.114, 0.18, 0.012)
@@ -166,10 +327,40 @@ for (let s of [-1, 1]) {
   for (let i = -2; i < 3; i++)
     cyl(curtain, brass, i * 0.124 - s * 0.08, 0.912, 0, 0.017, 0.075)
 }
-let bg,
+const outsideView = new T.MeshBasicMaterial({ map: view, side: T.DoubleSide })
+for (const [g, x, y, w, h] of [
+  [facade, -0.415, 1.665, 1.63, 0.95],
+  [side, 1.72, 1.985, 1.86, 1.11],
+]) {
+  plane(g, outsideView, x, y, -0.055, w, h).castShadow = false
+  box(g, wood(oak), x, y, 0, 0.05, h, 0.1)
+  box(g, wood(oak), x, y - h / 2, 0, w + 0.07, 0.07, 0.15)
+}
+const horizon = outsideView.clone()
+const panorama = mesh(
+  interior,
+  new T.CylinderGeometry(18, 18, 14, 96, 1, true),
+  horizon,
+  0,
+  2.98,
+  0,
+)
+const uv = panorama.geometry.attributes.uv
+for (let i = 0; i < uv.count; i++) uv.setX(i, 0.5 - uv.getX(i) * 4)
+view.wrapS = T.RepeatWrapping
+panorama.castShadow = false
+const ground = box(interior, 0x63784e, 0, -1.7, 0, 40, 0.12, 40)
+ground.castShadow = false
+let night = false,
+  bg,
   last = -1
 export function sky(state) {
+  night = state.night
+  bg?.dispose()
   bg = landscape(state.night, state.rain)
+  bg.wrapS = T.RepeatWrapping
+  horizon.map = bg
+  outsideView.map = bg
   last = -1
 }
 export function animateSky(time, rain) {
@@ -178,6 +369,7 @@ export function animateSky(time, rain) {
   const frame = passing || rain ? Math.floor(time * 20) : 0
   if (frame === last) return false
   last = frame
+  passTrain(t, night)
   ctx.drawImage(bg.image, 0, 0)
   if (passing) {
     for (let i = 0; i < 4; i++) {

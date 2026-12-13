@@ -1,8 +1,8 @@
+import { furniture } from './plan.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 export const room = new T.Group(),
-  solids = [],
   targets = {}
 export const walnut = 0x7e472a,
   oak = 0xba7643,
@@ -76,7 +76,7 @@ export function mesh(p, geo, m, x, y, z) {
 export const box = (p, m, x, y, z, w, h, d, r = 0) =>
   mesh(
     p,
-    r ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d),
+    r ? new RoundedBoxGeometry(w, h, d, 1, r) : new T.BoxGeometry(w, h, d),
     m,
     x,
     y,
@@ -106,26 +106,31 @@ export function line(p, m, points, r) {
     0,
   )
 }
-export function block(x, z, w, d) {
-  solids.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2])
+export function furnishing(id, name) {
+  const [x, z] = furniture[id]
+  return group(room, name, x, 0, z)
 }
 export function target(id, o, x, y, z) {
   targets[id] = { o, anchor: place(o, new T.Object3D(), x, y, z) }
 }
+const shadowMaps = new Map()
 export function shade(p, x, y, z, w, d, opacity = 0.5, blur = 0.16) {
-  const texture = canvas(128, 128, (c) => {
-    // Smooth edges that reach zero before the edge of the plane.
-    const image = c.createImageData(128, 128)
-    for (let i = 0; i < 128 * 128; i++) {
-      const falloff = (u) => Math.max(0, Math.abs(u - 63.5) - 32)
-      const distance = Math.hypot(falloff(i % 128), falloff(i >> 7))
-      const a =
-        Math.exp(-((distance / (9 + blur * 44)) ** 2)) *
-        Math.min(1, (32 - distance) / 9)
-      image.data.set([55, 22, 4, 255 * a], i * 4)
-    }
-    c.putImageData(image, 0, 0)
-  })
+  const texture =
+    shadowMaps.get(blur) ??
+    canvas(128, 128, (c) => {
+      // Smooth edges that reach zero before the edge of the plane.
+      const image = c.createImageData(128, 128)
+      for (let i = 0; i < 128 * 128; i++) {
+        const falloff = (u) => Math.max(0, Math.abs(u - 63.5) - 32)
+        const distance = Math.hypot(falloff(i % 128), falloff(i >> 7))
+        const a =
+          Math.exp(-((distance / (9 + blur * 44)) ** 2)) *
+          Math.min(1, (32 - distance) / 9)
+        image.data.set([55, 22, 4, 255 * a], i * 4)
+      }
+      c.putImageData(image, 0, 0)
+    })
+  shadowMaps.set(blur, texture)
   const m = new T.MeshBasicMaterial({
     map: texture,
     depthWrite: false,

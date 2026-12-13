@@ -1,7 +1,25 @@
-import { advance } from './navigation'
+import { railway } from './railway'
+import { fixed, doors, spawn, elevation } from './plan'
+import { joinery, updateDoors, currentDoors } from './doors'
+import { television } from './living'
+import './stairs'
+import './kitchen'
+import './bath'
+import { advance, safeSwing } from './navigation'
 import * as T from 'three'
-import { room, batch, solids, targets, shade } from './model'
-import { interior, patch, sky, animateSky } from './environment'
+import { room, batch, targets, shade } from './model'
+import {
+  interior,
+  north,
+  south,
+  east,
+  west,
+  partitions,
+  cutaway,
+  patch,
+  sky,
+  animateSky,
+} from './environment'
 import { seatedFigure } from './pose'
 import { light, bulb, dial, seat } from './furniture'
 import { state, bind, interact, labels } from './interactions'
@@ -13,33 +31,52 @@ renderer.shadowMap.type = T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate = false
 const scene = new T.Scene()
 const figure = seatedFigure(seat)
-scene.add(room, interior, figure)
+scene.add(
+  railway,
+  room,
+  interior,
+  figure,
+  joinery,
+  north,
+  south,
+  east,
+  west,
+  partitions,
+)
+for (const root of [north, south, east, west, partitions]) {
+  batch(root)
+  root.traverse((o) => (o.castShadow = false))
+}
+updateDoors(state, null, 0)
 batch(room)
 batch(interior)
 interior.traverse((o) => (o.castShadow = false))
-shade(scene, 0, -0.36, 0, 6.46, 5.32, 0.31, 0.26)
-shade(scene, 0, -0.354, 0, 6.04, 4.9, 0.24, 0.12)
+shade(scene, 0, -0.36, 0, 8.96, 8.96, 0.31, 0.26)
+shade(scene, 0, -0.354, 0, 8.55, 8.55, 0.24, 0.12)
 const sun = new T.DirectionalLight(0xffebc0, 2)
-sun.position.set(4, 7, 3)
+sun.position.set(6, 11, 5)
 sun.castShadow = true
 sun.shadow.mapSize.set(2048, 2048)
 Object.assign(sun.shadow.camera, {
   near: 0.1,
   far: 20,
-  left: -4.8,
-  right: 4.8,
-  top: 4.8,
-  bottom: -4.8,
+  left: -6.6,
+  right: 6.6,
+  top: 6.6,
+  bottom: -6.6,
 })
 sun.shadow.normalBias = 0.014
 sun.shadow.bias = -0.00015
 sun.shadow.radius = 4
 const hemi = new T.HemisphereLight(0xfff4e2, 0xf4c89d, 1.8)
 const bounce = new T.PointLight(0xffdf9e, 3, 5)
-bounce.position.set(0.17, 2, -1.47)
+bounce.position.set(0.95, 2.33, -3.42)
+const domestic = new T.PointLight(0xffcd88, 2, 5)
+domestic.position.set(0.63, 2.41, 1.6)
+scene.add(domestic)
 scene.add(sun, hemi, bounce)
 const model = new T.OrthographicCamera(-4, 4, 4, -4, 0.1, 60),
-  eyes = new T.PerspectiveCamera(72, 1, 0.035, 35)
+  eyes = new T.PerspectiveCamera(77, 1, 0.035, 35)
 let dirty = true,
   camera = model,
   az,
@@ -54,8 +91,9 @@ function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.setSize(w, h)
   eyes.aspect = w / h
+  eyes.fov = w < h ? 88 : 77
   eyes.updateProjectionMatrix()
-  const span = Math.max((8.05 * h) / w, 6.74 / (1 - Math.min(0.29, 121 / h)))
+  const span = Math.max((12.25 * h) / w, 10.62 / (1 - Math.min(0.29, 121 / h)))
   model.top = span * 0.5
   model.bottom = -model.top
   model.right = ((span * w) / h) * 0.5
@@ -67,12 +105,12 @@ window.addEventListener('resize', resize)
 resize()
 function reset() {
   dirty = true
-  az = 0.61
-  el = 0.505
+  az = 0.29
+  el = 0.902
   zoom = 1
-  yaw = 0.225
-  pitch = -0.247
-  eyes.position.set(1.147, 1.514, 1.74)
+  yaw = 0.52
+  pitch = -0.231
+  eyes.position.set(spawn.x, 1.514, spawn.z)
 }
 reset()
 function lighting() {
@@ -81,6 +119,12 @@ function lighting() {
   figure.visible = !!state.pose
   patch.visible = !state.night && !state.rain
   const { rain, night, lamp, radio } = state
+  television(state.tv)
+  domestic.intensity = night ? 3.85 : 1.57
+  scene.background =
+    camera === eyes
+      ? new T.Color(night ? 0x1d2643 : rain ? 0xb4c1c3 : 0xb3dbe9)
+      : null
   hemi.color.set(night ? 0x9ca9ff : rain ? 0xdbe6fa : 0xfff8ed)
   hemi.groundColor.set(night ? 0xdb94a5 : 0xffd1ad)
   hemi.intensity = night ? 0.68 : rain ? 1.35 : 1.66
@@ -103,12 +147,19 @@ function mode(walk) {
   document.body.classList.toggle('inside', walk)
   document.querySelector('#mini').classList.toggle('active', !walk)
   document.querySelector('#walk').classList.toggle('active', walk)
-  interior.visible = walk
+  railway.visible = walk
+  joinery.scale.y = walk ? 1 : 0.425
+  lighting()
   renderer.shadowMap.needsUpdate = true
   reset()
 }
 mode(false)
-bind(mode, reset, lighting)
+bind(
+  mode,
+  reset,
+  lighting,
+  (id) => camera === model || safeSwing(id, eyes.position),
+)
 const pointers = new Map(),
   keys = new Set()
 const dialog = document.querySelector('dialog')
@@ -204,6 +255,14 @@ stick.onlostpointercapture = () => {
 }
 window.onkeydown = (e) => {
   move()
+  if (
+    e.code === 'KeyE' &&
+    !e.repeat &&
+    !dialog.open &&
+    camera === eyes &&
+    nearby
+  )
+    interact(nearby)
   keys.add(e.code)
 }
 window.onkeyup = (e) => {
@@ -219,41 +278,77 @@ function move() {
   if (camera !== eyes || dialog.open) return
   const side = axis.x + keys.has('KeyD') - keys.has('KeyA')
   const forward = keys.has('KeyW') - keys.has('KeyS') - axis.y
-  if (advance(eyes.position, solids, yaw, side, forward, seconds)) dirty = true
+  if (
+    advance(eyes.position, fixed, yaw, side, forward, seconds, currentDoors())
+  ) {
+    eyes.position.y = 1.514 + elevation(eyes.position.x, eyes.position.z)
+    dirty = true
+  }
 }
+let nearby
 const point = new T.Vector3()
 for (let [id, t] of Object.entries(targets)) {
   const b = (t.button = document.createElement('button'))
-  b.className = 'marker'
-  b.innerHTML = '<span>' + labels[id] + '</span>'
-  b.setAttribute('aria-label', labels[id])
+  b.className = doors[id] ? 'marker door' : 'marker'
+  const label = doors[id]?.name ?? labels[id]
+  b.innerHTML = '<span>' + label + '</span>'
+  b.setAttribute('aria-label', label)
   b.onclick = () => interact(id)
   document.querySelector('#markers').append(b)
   t.anchor.getWorldPosition((t.position = new T.Vector3()))
 }
+const doorAction = document.querySelector('#doorAction')
+doorAction.onclick = () => {
+  if (nearby) interact(nearby)
+}
 function renderMarkers() {
-  for (const { button, position } of Object.values(targets)) {
+  nearby = null
+  let best = 1.14
+  for (const [id, { button, position, anchor }] of Object.entries(targets)) {
+    anchor.getWorldPosition(position)
+    const distance = position.distanceTo(eyes.position)
+    if (camera === eyes && doors[id]) {
+      const door = doors[id]
+      const dx =
+        door.x + (door.vertical ? 0 : door.length / 2) - eyes.position.x
+      const dz =
+        door.z + (door.vertical ? door.length / 2 : 0) - eyes.position.z
+      const range = Math.hypot(dx, dz)
+      const insideBath = eyes.position.x < -1.6 && eyes.position.z > -0.11
+      if (
+        (id !== 'shower' || insideBath) &&
+        range < best &&
+        eyes.position.y < 1.8 &&
+        !(eyes.position.x > 2.86 && eyes.position.z < 0)
+      ) {
+        best = range
+        nearby = id
+      }
+    }
     point.copy(position).project(camera)
     let hide =
       point.z > 1 ||
       point.z < -1 ||
       Math.abs(point.x) > 0.96 ||
       Math.abs(point.y) > 0.95
-    if (!hide && camera === model)
-      hide = Math.cos(az) < -0.05 || Math.sin(az) < -0.13
-    if (!hide && camera === eyes) {
-      const delta = position.clone().sub(camera.position)
-      const len = delta.length()
-      for (let d = 0.1; d < len - 0.15; d += 0.085) {
-        const p = delta
-          .clone()
-          .multiplyScalar(d / len)
-          .add(camera.position)
-        if (p.x < -1.224 && p.z < -1.6 && p.y < 2.1) {
+    if (camera === model && id === 'photo' && !west.visible) hide = true
+    if (camera === eyes) {
+      if (distance > (doors[id] ? 2.6 : 3.5)) hide = true
+      const p = eyes.position
+      const inBedroom = p.x < -0.8 && p.z < -0.8
+      const inBath = p.x < -1.6 && p.z > -0.11
+      if (
+        id !== 'bedroom' &&
+        inBedroom !== ['lamp', 'diary', 'photo', 'ticket'].includes(id)
+      )
+        hide = true
+      if (id !== 'bathroom' && inBath !== (id === 'shower')) hide = true
+      if (!hide && !doors[id]) {
+        ray.set(p, position.clone().sub(p).normalize())
+        if (ray.intersectObject(joinery, true)[0]?.distance < distance - 0.03)
           hide = true
-          break
-        }
       }
+      if ((p.x > 2.86 && p.z < 0) || (p.z < -4 && id !== 'balcony')) hide = true
     }
     button.hidden = hide
     if (!hide)
@@ -264,13 +359,31 @@ function renderMarkers() {
         ((1 - point.y) * innerHeight) / 2 +
         'px)'
   }
+  doorAction.hidden = !nearby
+  if (nearby)
+    doorAction.textContent =
+      (state.doors[nearby] ? '關閉' : '打開') + doors[nearby].name
 }
 
+let last = 0
 function frame(now) {
+  const walk = camera === eyes
+  if (
+    updateDoors(
+      state,
+      walk ? eyes.position : null,
+      Math.min(0.25, (now - last) / 1000),
+    )
+  ) {
+    renderer.shadowMap.needsUpdate = true
+    dirty = true
+  }
+  last = now
   if (camera === model) {
     model.position.setFromSphericalCoords(14, Math.PI / 2 - el, az)
-    model.position.y += 1.28
-    model.lookAt(0, 1.28, 0)
+    model.position.y += 1.15
+    model.position.z -= 0.46
+    model.lookAt(0, 1.15, -0.46)
     model.zoom = zoom
     model.updateProjectionMatrix()
   } else {
@@ -280,6 +393,7 @@ function frame(now) {
 
   if (!animateSky(now / 1000, state.rain) && !dirty) return
   dirty = false
+  cutaway(walk, az, el)
   renderer.render(scene, camera)
   renderMarkers()
 }
