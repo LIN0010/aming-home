@@ -3,6 +3,18 @@
 
 [開啟遊戲](https://lin0010.github.io/aming-home/play/) · [開發與驗收指南](GUIDE.md)
 
+## 第一人稱姿勢
+
+微縮視角點家具或金點。第一人稱靠近後按 E 或點提示，拖曳環顧，再按 E 或點起身離開。
+
+| 書桌椅 | 沙發看電視 |
+| --- | --- |
+| ![書桌](docs/poses/chair.webp) | ![電視](docs/poses/tv.webp) |
+| **床上躺姿** | **浴缸半躺** |
+| ![床](docs/poses/bed.webp) | ![浴缸](docs/poses/bath.webp) |
+
+[中島西側椅](docs/poses/seatA.webp) · [中島東側椅](docs/poses/seatB.webp) · [手機沙發右席](docs/poses/mobile-sofaRight.webp)
+
 ## V8 浴室
 
 ![兩道拉門開啟的浴室俯視](docs/v8/top.webp)

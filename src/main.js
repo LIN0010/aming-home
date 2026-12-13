@@ -7,7 +7,7 @@ import './kitchen'
 import './bath'
 import { advance, safeSwing } from './navigation'
 import * as T from 'three'
-import { room, batch, targets, shade } from './model'
+import { room, batch, targets, shade, furnishings } from './model'
 import {
   interior,
   north,
@@ -22,7 +22,8 @@ import {
 } from './environment'
 import { seatedFigure } from './pose'
 import { light, bulb, dial, seat } from './furniture'
-import { state, bind, interact, labels } from './interactions'
+import { poses, transition, landing, nearbyPose } from './rest'
+import { state, bind, interact, labels, toast } from './interactions'
 
 const canvas = document.querySelector('#world')
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
@@ -103,7 +104,26 @@ function resize() {
 }
 window.addEventListener('resize', resize)
 resize()
+let resting, motion, offer
+const pointers = new Map(),
+  keys = new Set()
+const stick = document.querySelector('#stick'),
+  axis = new T.Vector2()
+let finger
+function releaseControls() {
+  keys.clear()
+  pointers.clear()
+  finger = null
+  axis.set(0, 0)
+  stick.firstChild.style.transform = ''
+}
+function clearPose() {
+  resting = motion = offer = null
+  document.body.classList.remove('resting')
+  releaseControls()
+}
 function reset() {
+  clearPose()
   dirty = true
   az = 0.29
   el = 0.902
@@ -112,11 +132,11 @@ function reset() {
   pitch = -0.231
   eyes.position.set(spawn.x, 1.514, spawn.z)
 }
-reset()
 function lighting() {
   dirty = true
-  if (figure.visible !== !!state.pose) renderer.shadowMap.needsUpdate = true
-  figure.visible = !!state.pose
+  const showFigure = !!state.pose && resting !== poses.chair
+  if (figure.visible !== showFigure) renderer.shadowMap.needsUpdate = true
+  figure.visible = showFigure
   patch.visible = !state.night && !state.rain
   const { rain, night, lamp, radio } = state
   television(state.tv)
@@ -149,19 +169,20 @@ function mode(walk) {
   document.querySelector('#walk').classList.toggle('active', walk)
   railway.visible = walk
   joinery.scale.y = walk ? 1 : 0.425
+  reset()
   lighting()
   renderer.shadowMap.needsUpdate = true
-  reset()
 }
-mode(false)
-bind(
+const switchView = bind(
   mode,
-  reset,
+  () => {
+    reset()
+    lighting()
+  },
   lighting,
   (id) => camera === model || safeSwing(id, eyes.position),
 )
-const pointers = new Map(),
-  keys = new Set()
+
 const dialog = document.querySelector('dialog')
 let pinch = 0,
   moved = false
@@ -197,14 +218,20 @@ canvas.onpointermove = (e) => {
       el = clamp(el + dy * 0.006, 0.1, 1.46)
     }
   } else {
+    if (motion) return
     yaw -= dx * 0.005
-    pitch = clamp(pitch - dy * 0.005, -1.43, 1.43)
+    pitch = clamp(
+      pitch - dy * 0.005,
+      resting?.min ?? -1.43,
+      resting?.max ?? 1.43,
+    )
+    if (resting)
+      yaw = clamp(yaw, resting.yaw - resting.limit, resting.yaw + resting.limit)
   }
 }
 const ray = new T.Raycaster()
 canvas.onpointerup = (e) => {
-  pointers.delete(e.pointerId)
-  if (moved) return
+  if (!pointers.delete(e.pointerId) || moved || motion) return
   ray.setFromCamera(
     new T.Vector2(
       (e.clientX / innerWidth) * 2 - 1,
@@ -218,7 +245,25 @@ canvas.onpointerup = (e) => {
     let hit = ray.intersectObject(o, true)[0]
     if (hit) hits.push([hit.distance, id])
   }
-  if (hits.length) interact(hits.sort((a, b) => a[0] - b[0])[0][1])
+  if (camera === model) {
+    const items = [...new Set(Object.values(poses).map((p) => p.item))]
+    for (const item of items) {
+      const hit = ray
+        .intersectObject(furnishings[item], true)
+        .find((h) => !h.object.material.transparent)
+      if (!hit) continue
+      const pose =
+        item === 'sofa'
+          ? hit.point.z < furnishings.sofa.position.z
+            ? poses.sofaLeft
+            : poses.sofaRight
+          : poses[item]
+      hits.push([hit.distance, pose])
+    }
+  }
+  const chosen = hits.sort((a, b) => a[0] - b[0])[0]?.[1]
+  if (typeof chosen === 'string') interact(chosen)
+  else if (chosen) enterPose(chosen)
 }
 canvas.onpointercancel = (e) => pointers.delete(e.pointerId)
 canvas.onwheel = (e) => {
@@ -226,9 +271,7 @@ canvas.onwheel = (e) => {
   if (camera === model)
     zoom = clamp(zoom * Math.exp(-e.deltaY * 0.001), 0.57, 2.52)
 }
-const stick = document.querySelector('#stick'),
-  axis = new T.Vector2()
-let finger
+
 stick.onpointerdown = (e) => {
   finger = e.pointerId
   stick.setPointerCapture(finger)
@@ -255,14 +298,8 @@ stick.onlostpointercapture = () => {
 }
 window.onkeydown = (e) => {
   move()
-  if (
-    e.code === 'KeyE' &&
-    !e.repeat &&
-    !dialog.open &&
-    camera === eyes &&
-    nearby
-  )
-    interact(nearby)
+  if (e.code === 'KeyE' && !e.repeat && !dialog.open && camera === eyes)
+    useAction()
   keys.add(e.code)
 }
 window.onkeyup = (e) => {
@@ -275,7 +312,7 @@ function move() {
   const now = performance.now(),
     seconds = Math.min(1.5, (now - lastInput) / 1000)
   lastInput = now
-  if (camera !== eyes || dialog.open) return
+  if (camera !== eyes || dialog.open || resting) return
   const side = axis.x + keys.has('KeyD') - keys.has('KeyA')
   const forward = keys.has('KeyW') - keys.has('KeyS') - axis.y
   if (
@@ -285,6 +322,61 @@ function move() {
     dirty = true
   }
 }
+function startMotion(to, leaving) {
+  doorAction.hidden = true
+  releaseControls()
+  const { x, y, z } = eyes.position
+  motion = {
+    from: { x, y, z, yaw, pitch },
+    to,
+    leaving,
+    start: performance.now(),
+  }
+  dirty = true
+}
+function enterPose(pose) {
+  if (resting) return
+  if (camera === model) {
+    const start = landing(pose, currentDoors())
+    if (!start) return
+    switchView(true)
+    eyes.position.set(start.x, start.y, start.z)
+    yaw = start.yaw
+    pitch = start.pitch
+  }
+  resting = pose
+  document.body.classList.add('resting')
+  lighting()
+  startMotion(pose, false)
+}
+function useAction() {
+  if (motion) return
+  if (resting) {
+    const end = landing(resting, currentDoors())
+    if (!end) return toast('請先讓出起身空間，或按 ↺ 回玄關')
+    startMotion(end, true)
+  } else if (nearby) interact(nearby)
+  else if (offer && offer === nearbyPose(eyes.position, yaw, currentDoors()))
+    enterPose(offer)
+}
+function animateRest(now) {
+  if (!motion) return
+  const t = clamp((now - motion.start) / 650, 0, 1)
+  const view = transition(motion.from, motion.to, t)
+  eyes.position.set(view.x, view.y, view.z)
+  yaw = view.yaw
+  pitch = view.pitch
+  dirty = true
+  if (t < 1) return
+  // Normalize after taking the shortest turn across the +/- pi boundary.
+  yaw = motion.to.yaw
+  if (motion.leaving) {
+    clearPose()
+    lighting()
+  }
+  motion = null
+}
+
 let nearby
 const point = new T.Vector3()
 for (let [id, t] of Object.entries(targets)) {
@@ -298,9 +390,27 @@ for (let [id, t] of Object.entries(targets)) {
   t.anchor.getWorldPosition((t.position = new T.Vector3()))
 }
 const doorAction = document.querySelector('#doorAction')
-doorAction.onclick = () => {
-  if (nearby) interact(nearby)
-}
+doorAction.onclick = useAction
+// Complete a tap on release, without waiting for a synthetic mouse click.
+doorAction.addEventListener(
+  'touchend',
+  (event) => {
+    if (!event.cancelable || event.changedTouches.length !== 1) return
+    event.preventDefault()
+    const { clientX, clientY } = event.changedTouches[0]
+    if (document.elementFromPoint(clientX, clientY) === doorAction) useAction()
+  },
+  { passive: false },
+)
+const restMarkers = Object.values(poses).map((pose) => {
+  const button = document.createElement('button')
+  button.className = 'marker rest'
+  button.setAttribute('aria-label', pose.name + '・' + pose.action)
+  button.innerHTML = '<span>' + pose.name + '・' + pose.action + '</span>'
+  button.onclick = () => enterPose(pose)
+  document.querySelector('#markers').append(button)
+  return { button, pose }
+})
 function renderMarkers() {
   nearby = null
   let best = 1.14
@@ -363,10 +473,30 @@ function renderMarkers() {
         ((1 - point.y) * innerHeight) / 2 +
         'px)'
   }
-  doorAction.hidden = !nearby
-  if (nearby)
-    doorAction.textContent =
-      (state.doors[nearby] ? '關閉' : '打開') + doors[nearby].name
+  for (const { button, pose } of restMarkers) {
+    point.set(...pose.marker).project(camera)
+    button.hidden =
+      camera !== model || Math.abs(point.x) > 1 || Math.abs(point.y) > 1
+    if (!button.hidden)
+      button.style.transform =
+        'translate(' +
+        ((point.x + 1) * innerWidth) / 2 +
+        'px,' +
+        ((1 - point.y) * innerHeight) / 2 +
+        'px)'
+  }
+  offer =
+    camera === eyes && !resting && !nearby
+      ? nearbyPose(eyes.position, yaw, currentDoors())
+      : null
+  doorAction.hidden = !!motion || !(resting || offer || nearby)
+  if (doorAction.hidden) return
+  let label
+  if (resting) label = resting.leave
+  else if (offer)
+    label = offer.action === '坐下' ? '坐下 · ' + offer.name : offer.action
+  else label = (state.doors[nearby] ? '關閉' : '打開') + doors[nearby].name
+  if (doorAction.textContent !== label) doorAction.textContent = label
 }
 
 let last = 0
@@ -392,6 +522,7 @@ function frame(now) {
     model.updateProjectionMatrix()
   } else {
     move()
+    animateRest(now)
     eyes.rotation.set(pitch, yaw, 0, 'YXZ')
   }
 

@@ -502,6 +502,7 @@ article p {
   }
 }
 #doorAction {
+  touch-action: manipulation;
   position: fixed;
   left: 50%;
   bottom: 105px;
@@ -519,5 +520,39 @@ article p {
     right: 18px;
     transform: none;
     bottom: 135px;
+  }
+}
+body .marker.rest {
+  width: 22px;
+  height: 22px;
+  top: -11px;
+  left: -11px;
+}
+.marker.rest:before {
+  width: 9px;
+  height: 9px;
+  background: #ffbc56;
+  border: 1px solid #fffae5;
+  outline: none;
+  box-shadow:
+    0 0 0 3px #85431e66,
+    0 1px 5px #543016;
+}
+.resting #stick,
+.resting #hint {
+  display: none;
+}
+.resting #doorAction {
+  background: #854328;
+  color: #fff9ea;
+  border: 1px solid #ffdfae;
+  padding: 12px 24px;
+}
+@media (max-width: 600px) {
+  body:not(.inside) .marker.rest {
+    width: 16px;
+    height: 16px;
+    top: -8px;
+    left: -8px;
   }
 }
