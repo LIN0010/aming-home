@@ -51,8 +51,8 @@ updateDoors(state, null, 0)
 batch(room)
 batch(interior)
 interior.traverse((o) => (o.castShadow = false))
-shade(scene, 0, -0.36, 0, 8.96, 8.96, 0.31, 0.26)
-shade(scene, 0, -0.354, 0, 8.55, 8.55, 0.24, 0.12)
+shade(scene, 0, -0.36, 0, 10.52, 11.35, 0.31, 0.26)
+shade(scene, 0, -0.354, 0, 10.11, 10.92, 0.24, 0.12)
 const sun = new T.DirectionalLight(0xffebc0, 2)
 sun.position.set(6, 11, 5)
 sun.castShadow = true
@@ -60,10 +60,10 @@ sun.shadow.mapSize.set(2048, 2048)
 Object.assign(sun.shadow.camera, {
   near: 0.1,
   far: 20,
-  left: -6.6,
-  right: 6.6,
-  top: 6.6,
-  bottom: -6.6,
+  left: -7.92,
+  right: 7.92,
+  top: 7.92,
+  bottom: -7.92,
 })
 sun.shadow.normalBias = 0.014
 sun.shadow.bias = -0.00015
@@ -93,7 +93,7 @@ function resize() {
   eyes.aspect = w / h
   eyes.fov = w < h ? 88 : 77
   eyes.updateProjectionMatrix()
-  const span = Math.max((12.25 * h) / w, 10.62 / (1 - Math.min(0.29, 121 / h)))
+  const span = Math.max((14.75 * h) / w, 13.28 / (1 - Math.min(0.29, 121 / h)))
   model.top = span * 0.5
   model.bottom = -model.top
   model.right = ((span * w) / h) * 0.5
@@ -314,12 +314,12 @@ function renderMarkers() {
       const dz =
         door.z + (door.vertical ? door.length / 2 : 0) - eyes.position.z
       const range = Math.hypot(dx, dz)
-      const insideBath = eyes.position.x < -1.6 && eyes.position.z > -0.11
+      const insideBath = eyes.position.x < -1.75 && eyes.position.z > 1.6
       if (
         (id !== 'shower' || insideBath) &&
         range < best &&
         eyes.position.y < 1.8 &&
-        !(eyes.position.x > 2.86 && eyes.position.z < 0)
+        !(eyes.position.x > 3.6 && eyes.position.z < 0)
       ) {
         best = range
         nearby = id
@@ -335,8 +335,8 @@ function renderMarkers() {
     if (camera === eyes) {
       if (distance > (doors[id] ? 2.6 : 3.5)) hide = true
       const p = eyes.position
-      const inBedroom = p.x < -0.8 && p.z < -0.8
-      const inBath = p.x < -1.6 && p.z > -0.11
+      const inBedroom = p.x < -1 && p.z < 0
+      const inBath = p.x < -1.75 && p.z > 1.6
       if (
         id !== 'bedroom' &&
         inBedroom !== ['lamp', 'diary', 'photo', 'ticket'].includes(id)
@@ -348,7 +348,8 @@ function renderMarkers() {
         if (ray.intersectObject(joinery, true)[0]?.distance < distance - 0.03)
           hide = true
       }
-      if ((p.x > 2.86 && p.z < 0) || (p.z < -4 && id !== 'balcony')) hide = true
+      if ((p.x > 3.6 && p.z < 0) || (p.z < -4 && p.x > -1 && id !== 'balcony'))
+        hide = true
     }
     button.hidden = hide
     if (!hide)
@@ -382,8 +383,8 @@ function frame(now) {
   if (camera === model) {
     model.position.setFromSphericalCoords(14, Math.PI / 2 - el, az)
     model.position.y += 1.15
-    model.position.z -= 0.46
-    model.lookAt(0, 1.15, -0.46)
+    model.position.z += 0.29
+    model.lookAt(0, 1.15, 0.29)
     model.zoom = zoom
     model.updateProjectionMatrix()
   } else {

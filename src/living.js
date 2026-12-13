@@ -22,6 +22,7 @@ import { frame, plant, legs, books, stack } from './furniture'
 import { interior } from './environment'
 
 const sofa = furnishing('sofa', '雙人沙發')
+sofa.scale.set(1, 1, 1.15)
 const moss = 0x547969,
   sage = 0x86a68a
 shade(sofa, 0, 0.032, 0, 0.92, 1.89, 0.61)
@@ -57,6 +58,7 @@ for (const s of [-1, 1]) {
   ball(sofa, 0xc27a44, 0.134, 0.627, s * 0.49, 0.011, 0.021, 0.021)
 }
 const tea = furnishing('tea', '圓角茶几')
+tea.scale.set(1.35, 1, 1.16)
 shade(tea, 0, 0.03, 0, 0.91, 0.74)
 legs(tea, 0.312, 0.226, 0.401, 0.052)
 box(tea, wood(walnut), 0, 0.189, 0, 0.673, 0.04, 0.494, 0.016)
@@ -67,6 +69,7 @@ for (let x of [-0.06, 0.15]) {
   cyl(tea, 0x9d603b, x, 0.507, -0.119, 0.071, 0.007)
 }
 const unit = furnishing('media', '電視矮櫃')
+unit.scale.set(1.09, 1, 1)
 unit.rotation.y = -Math.PI / 2
 shade(unit, 0, 0.006, 0, 1.98, 0.55)
 legs(unit, 0.78, 0.117, 0.18, 0.059)
@@ -89,6 +92,7 @@ export function television(on) {
   screen.needsUpdate = true
 }
 const memories = furnishing('memory', '回憶展示櫃')
+memories.scale.set(1.44, 1, 1)
 shade(memories, 0, 0.007, 0, 1.79, 0.58)
 box(memories, wood(dark), 0, 0.406, -0.146, 1.58, 0.625, 0.065)
 for (let x of [-0.764, 0, 0.764])
@@ -105,6 +109,7 @@ stack(memories, 0.383, 0.442, 0, 3)
 plant(memories, -0.604, 0.771, 0, 0.362)
 frame(memories, -0.183, 0.943, 0, 0.444, 0.342, photo, -0.18)
 const shoe = furnishing('shoe', '百葉鞋櫃')
+shoe.scale.set(1.17, 1, 1)
 shoe.rotation.y = -Math.PI / 2
 shade(shoe, 0, 0.017, 0, 1.25, 0.51)
 box(shoe, wood(walnut), 0, 0.49, 0, 1.014, 0.916, 0.331, 0.024)
@@ -126,7 +131,7 @@ for (let x of [-0.245, 0.245]) {
 box(shoe, wood(oak), 0, 0.974, 0, 1.071, 0.061, 0.37, 0.013)
 plant(shoe, -0.317, 1.005, 0, 0.492)
 cyl(shoe, ivory, 0.122, 1.033, 0, 0.103, 0.042, 0.072)
-const mat = group(room, '迎賓地墊', 3.017, 0.02, 3.531)
+const mat = group(room, '迎賓地墊', 3.96, 0.02, 4.74)
 box(mat, 0x945638, 0, 0, 0, 0.953, 0.013, 0.557)
 for (let z of [-0.192, 0.192])
   box(mat, 0xf3d297, 0, 0.008, z, 0.953, 0.006, 0.028)
@@ -150,11 +155,11 @@ for (const [x, z, k] of [
   plant(room, x, 0.004, z, k)
 
 // Wall decorations and ceiling fixtures are hidden with the roof.
-frame(interior, -1.53, 1.65, 0.598, 0.681, 0.909, poster, Math.PI / 2)
-frame(interior, -0.722, 1.72, -1.75, 1.084, 0.725, photo, Math.PI / 2)
+frame(interior, -1.68, 1.65, 2.22, 0.681, 0.909, poster, Math.PI / 2)
+frame(interior, -0.922, 1.72, -1.75, 1.084, 0.725, photo, Math.PI / 2)
 for (const [x, z] of [
-  [0.67, 1.69],
-  [1.57, 1.69],
+  [0.86, 2.57],
+  [1.8, 2.57],
 ]) {
   cyl(interior, dark, x, 2.524, z, 0.012, 0.36)
   cyl(interior, 0x306052, x, 2.281, z, 0.056, 0.172, 0.192)
@@ -171,8 +176,8 @@ for (const [x, z] of [
 for (const [x, z] of [
   [1.31, -1.68],
   [-2.28, -2.31],
-  [-2.79, 2.42],
-  [3.19, 2.58],
+  [-3.29, 3.44],
+  [3.99, 3.48],
 ]) {
   cyl(interior, wood(oak), x, 2.694, z, 0.232, 0.052)
   cyl(

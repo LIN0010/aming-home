@@ -29,10 +29,10 @@ for (let x of [-0.515, 0, 0.515])
     box(island, wood(0xcb8651), x, y, 0.447, 0.501, 0.321, 0.035, 0.013)
     box(island, brass, x, y + 0.067, 0.479, 0.136, 0.021, 0.027, 0.008)
   }
-box(island, stone, 0, 0.881, 0, 1.8, 0.097, 1, 0.033)
+box(island, stone, 0, 0.881, 0, 2, 0.097, 1, 0.033)
 for (let [n, x] of [
-  ['seatA', -0.43],
-  ['seatB', 0.42],
+  ['seatA', -0.47],
+  ['seatB', 0.47],
 ]) {
   const stool = furnishing(n, '中島木椅')
   legs(stool, 0.15, 0.15, 0.534, 0.046)
@@ -67,6 +67,7 @@ for (let i = 0; i < 6; i++)
     0.066,
   )
 const counter = furnishing('counter', '流理台與瓦斯爐')
+counter.scale.set(1.256, 1, 1)
 shade(counter, 0, 0.006, 0, 2.8, 0.737)
 box(counter, wood(dark), 0, 0.427, 0, 2.72, 0.818, 0.589, 0.012)
 for (let i = 0; i < 5; i++) {
@@ -100,7 +101,7 @@ ball(counter, dark, 0.982, 1.248, 0, 0.034, 0.03, 0.034)
 for (const s of [-1, 1])
   box(counter, walnut, 0.982 + s * 0.169, 1.157, 0, 0.083, 0.034, 0.044, 0.01)
 plant(counter, 0.092, 0.949, 0.147, 0.384)
-const hood = group(south, '抽油煙機', 1.573, 1.81, 3.757)
+const hood = group(south, '抽油煙機', 1.82, 1.81, 4.91)
 box(hood, steel, 0, 0.437, 0.074, 0.421, 0.838, 0.29, 0.017)
 box(hood, 0x414747, 0, 0, 0, 0.941, 0.133, 0.488, 0.029)
 const fridge = furnishing('fridge', '復古冰箱')

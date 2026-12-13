@@ -3,7 +3,13 @@
 
 [開啟遊戲](https://lin0010.github.io/aming-home/play/) · [開發與驗收指南](GUIDE.md)
 
-## 一樓住宅 v5
+## 一樓住宅 V6
+
+![V6 住宅](docs/v6/overview.webp)
+
+[床側通道](docs/v6/bedroom.webp) · [窗邊書桌](docs/v6/desk.webp) · [走廊](docs/v6/hall.webp) · [樓梯平台](docs/v6/stairs.webp)
+
+## 舊版 V5 截圖
 
 ![微縮視角的一樓](docs/v5/overview.webp)
 

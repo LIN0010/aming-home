@@ -29,14 +29,14 @@ export const west = group(new T.Group(), '相片外牆')
 export const partitions = group(new T.Group(), '室內隔間')
 const shell = group(room, '一樓基座')
 const wall = 0xffedcc
-box(shell, wood(walnut), 0, -0.205, 0, 8.32, 0.34, 8.32, 0.065)
-box(shell, wood(0xd89757), 0, -0.09, 0, 8.35, 0.09, 8.35, 0.022)
-box(shell, wood(0x854629), 0, -0.044, 0, 8.22, 0.059, 8.22)
-for (let i = 0; i < 32; i++) {
-  const z = -3.875 + i * 0.25
-  for (let x = -4; x < 3.999; ) {
-    let l = Math.min(4 - x, 1.45 + rand() * 2)
-    if (4 - x - l < 0.43) l = 4 - x
+box(shell, wood(walnut), 0, -0.205, 0, 9.92, 0.34, 10.72, 0.065)
+box(shell, wood(0xd89757), 0, -0.09, 0, 9.95, 0.09, 10.75, 0.022)
+box(shell, wood(0x854629), 0, -0.044, 0, 9.82, 0.059, 10.62)
+for (let i = 0; i < 40; i++) {
+  const z = -5.07 + i * 0.26
+  for (let x = -4.8; x < 4.799; ) {
+    let l = Math.min(4.8 - x, 1.45 + rand() * 2)
+    if (4.8 - x - l < 0.43) l = 4.8 - x
     box(
       shell,
       wood([0xdf9959, 0xeeb16d, 0xd99456, 0xe9a460][i % 4]),
@@ -45,7 +45,7 @@ for (let i = 0; i < 32; i++) {
       z,
       l - 0.004,
       0.07,
-      0.249,
+      0.259,
       0.005,
     )
     x += l
@@ -68,11 +68,11 @@ function tile(name, x, z, w, d, color, n, m, y) {
       )
     }
 }
-tile('玄關石磚', 3.22, 2.48, 1.56, 3.04, 0xccaf91, 4, 8, 0.011)
-tile('浴室乾區', -2.8, 3, 2.4, 2, 0xc6d7cf, 8, 7, 0.014)
-tile('浴室濕區', -2.8, 0.97, 2.4, 2.07, 0x79aaa8, 8, 7, 0.014)
-box(shell, wood(walnut), 1.6, -0.16, -4.63, 4.94, 0.26, 1.26, 0.029)
-tile('陽台磚', 1.6, -4.6, 4.8, 1.2, 0xc29167, 12, 3, 0.003)
+tile('玄關石磚', 3.84, 3.0, 1.92, 4.4, 0xccaf91, 4, 8, 0.011)
+tile('浴室乾區', -3.275, 4.365, 3.05, 1.67, 0xc6d7cf, 8, 7, 0.014)
+tile('浴室濕區', -3.275, 2.565, 3.05, 1.93, 0x79aaa8, 8, 7, 0.014)
+
+tile('陽台磚', 1.9, -4.6, 5.8, 1.2, 0xc29167, 14, 3, 0.011)
 function railing(x, z, width, angle) {
   const rail = group(shell, '陽台欄杆', x, 0, z)
   rail.rotation.y = angle
@@ -91,25 +91,51 @@ function railing(x, z, width, angle) {
       0.043,
     )
 }
-railing(1.6, -5.17, 4.8, 0)
-for (let x of [-0.8, 4]) railing(x, -4.6, 1.2, Math.PI / 2)
+railing(1.9, -5.17, 5.8, 0)
+for (let x of [4.8]) railing(x, -4.6, 1.2, Math.PI / 2)
 const H = stairs.rise
 function panel(g, x, z, w, d, h = H, y = 0, tint = wall) {
   box(g, tint, x, y + h / 2, z, w, h, d)
 }
-function outside(parent, name, x, z, angle, holes = []) {
+function outside(parent, name, x, z, angle, width, holes = []) {
   const g = group(parent, name, x, 0, z)
   g.rotation.y = angle
   const trim = group(shell, '外牆踢腳', x, 0, z)
   trim.rotation.y = angle
-  let start = -4
-  for (const [a, b, sill, top] of [...holes, [4, 4, 0, 0]]) {
-    if (a > start) panel(g, (a + start) / 2, -0.065, a - start, 0.13)
+  let start = -width / 2
+  for (const [a, b, sill, top] of [...holes, [width / 2, width / 2, 0, 0]]) {
+    if (a > start) {
+      panel(g, (start + a) / 2, -0.065, a - start, 0.13)
+      box(
+        trim,
+        wood(walnut),
+        (start + a) / 2,
+        0.075,
+        -0.042,
+        a - start,
+        0.15,
+        0.155,
+        0.008,
+      )
+      box(
+        g,
+        wood(oak),
+        (start + a) / 2,
+        H,
+        -0.062,
+        a - start,
+        0.104,
+        0.174,
+        0.012,
+      )
+    }
     if (b > a) {
       if (sill) panel(g, (a + b) / 2, -0.065, b - a, 0.13, sill)
-      const header = a === 0.18 ? group(interior, '陽台過梁', 0, 0, -4) : g
+      const header =
+        name === '陽台牆' ? group(interior, '陽台過梁', x, 0, z) : g
       panel(header, (a + b) / 2, -0.065, b - a, 0.13, H - top, top)
-      for (let k of [a, b])
+      box(header, wood(oak), (a + b) / 2, H, -0.062, b - a, 0.104, 0.174, 0.012)
+      for (const k of [a, b])
         box(header, wood(walnut), k, top / 2, -0.02, 0.07, top, 0.15, 0.01)
       box(
         header,
@@ -125,63 +151,42 @@ function outside(parent, name, x, z, angle, holes = []) {
     }
     start = b
   }
-  for (const [a, b] of angle === 0
-    ? [
-        [-4, 0.18],
-        [2.8, 4],
-      ]
-    : angle === Math.PI
-      ? [
-          [-4, -3.59],
-          [-2.71, 4],
-        ]
-      : [[-4, 4]]) {
+  for (const sign of [-1, 1])
     box(
-      trim,
+      g,
       wood(walnut),
-      (a + b) / 2,
-      0.075,
-      -0.042,
-      b - a,
-      0.15,
-      0.155,
-      0.008,
+      sign * (width / 2 + 0.024),
+      H / 2,
+      -0.054,
+      0.117,
+      H,
+      0.14,
+      0.01,
     )
-  }
-  if (angle === 0) {
-    box(g, wood(oak), -1.975, H, -0.062, 4.3, 0.104, 0.174, 0.012)
-    box(g, wood(oak), 3.46, H, -0.062, 1.326, 0.104, 0.174, 0.012)
-  } else box(g, wood(oak), 0, H, -0.062, 8.25, 0.104, 0.174, 0.012)
-  for (let s of [-1, 1])
-    box(g, wood(walnut), s * 4.038, H / 2, -0.054, 0.139, H, 0.163, 0.012)
   return g
 }
-outside(north, '北牆', 0, -4, 0, [
-  [-3.67, -1.93, 1.02, 2.36],
-  [0.18, 2.8, 0, 2.31],
-])
-for (const x of [2.71, 3.59])
-  box(shell, wood(oak), x, 0.184, 3.99, 0.09, 0.37, 0.142, 0.009)
-box(shell, brass, 3.15, 0.014, 4, 0.787, 0.028, 0.155)
-const facade = outside(south, '玄關', 0, 4, Math.PI, [
-  [-3.59, -2.71, 0, 2.17],
+outside(north, '臥室窗牆', -2.9, -5.2, 0, 3.8, [[-1.42, 0.64, 1.02, 2.36]])
+outside(north, '陽台牆', 1.9, -4, 0, 5.8, [[-1.8, 0.78, 0, 2.31]])
+for (const x of [3.51, 4.39])
+  box(shell, wood(oak), x, 0.184, 5.19, 0.09, 0.37, 0.142, 0.009)
+box(shell, brass, 3.95, 0.014, 5.2, 0.787, 0.028, 0.155)
+const facade = outside(south, '玄關', 0, 5.2, Math.PI, 9.6, [
+  [-4.39, -3.51, 0, 2.17],
   [-1.23, 0.4, 1.19, 2.14],
 ])
-outside(west, '西牆', -4, 0, Math.PI / 2)
-const side = outside(east, '樓梯採光', 4, 0, -Math.PI / 2, [
-  [0.79, 2.65, 1.43, 2.54],
+outside(west, '西牆', -4.8, 0, Math.PI / 2, 10.4)
+const side = outside(east, '樓梯採光', 4.8, 0.6, -Math.PI / 2, 9.2, [
+  [1.39, 3.25, 1.43, 2.54],
 ])
-for (let [x, z, angle, w] of [
-  [0, 4, Math.PI, 8],
-  [0, -4, 0, 2.85],
+for (const [base, w] of [
+  [facade, 9.6],
+  [group(north, '床頭飾板', -2.9, 0, -5.2), 3.8],
 ]) {
-  const base = group(angle ? south : north, '木飾牆', x, 0, z)
-  base.rotation.y = angle
-  for (let i = 0; i < Math.floor(w / 0.2); i++)
+  for (let i = 0; i < Math.round(w / 0.2); i++)
     box(
       base,
       wood(i % 2 ? 0xb87b4d : 0xc48a5c),
-      -3.9 + i * 0.2,
+      -w / 2 + 0.1 + i * 0.2,
       0.46,
       0.005,
       0.197,
@@ -189,16 +194,17 @@ for (let [x, z, angle, w] of [
       0.027,
       0.004,
     )
-  box(base, wood(walnut), -4 + w / 2, 0.842, 0.014, w, 0.053, 0.048, 0.008)
+  box(base, wood(walnut), 0, 0.842, 0.014, w, 0.053, 0.048, 0.008)
 }
-const entrance = group(facade, '玄關大門', -3.15, 0, 0)
+const entrance = group(facade, '玄關大門', -3.95, 0, 0)
 box(entrance, wood(walnut), 0, 1.07, 0.044, 0.84, 2.14, 0.068, 0.012)
 for (let y of [0.62, 1.57])
   box(entrance, wood(oak), 0, y, 0.091, 0.674, 0.79, 0.038, 0.028)
 box(entrance, brass, 0.315, 1.06, 0.119, 0.064, 0.224, 0.035, 0.014)
 ball(entrance, brass, 0.31, 1.05, 0.171, 0.057, 0.055, 0.054)
-box(interior, wall, -0.57, H + 0.07, 0, 6.86, 0.14, 8.16)
-box(interior, wall, 3.43, H + 0.07, 2.04, 1.14, 0.14, 3.92)
+box(interior, wall, -2.9, H + 0.07, 0, 3.8, 0.14, 10.4)
+box(interior, wall, 1.3, H + 0.07, 0.6, 4.6, 0.14, 9.2)
+box(interior, wall, 4.2, H + 0.07, 3, 1.2, 0.14, 4.4)
 for (const id of [
   'bedroomEast',
   'bedroomSouth',
@@ -214,38 +220,38 @@ for (const id of [
     box(partitions, wood(walnut), x, y, z, w + 0.025, 0.105, d + 0.025, 0.007)
 }
 for (const [x, z, w, d] of [
-  [-1.425, -0.8, 0.85, 0.1],
-  [-1.6, 2.66, 0.1, 0.84],
+  [-1.755, 0, 0.95, 0.1],
+  [-1.75, 4.2, 0.1, 0.84],
 ]) {
   panel(partitions, x, z, w, d, H - 2.13, 2.13)
   box(partitions, wood(oak), x, 2.14, z, w + 0.04, 0.084, d + 0.048)
 }
-for (let x of [-1.87, -0.98])
-  box(partitions, wood(oak), x, 1.066, -0.8, 0.05, 2.13, 0.15)
-for (let z of [2.21, 3.11])
-  box(partitions, wood(oak), -1.6, 1.066, z, 0.119, 2.13, 0.05)
+for (let x of [-2.255, -1.255])
+  box(partitions, wood(oak), x, 1.066, 0, 0.05, 2.13, 0.15)
+for (let z of [3.75, 4.65])
+  box(partitions, wood(oak), -1.75, 1.066, z, 0.119, 2.13, 0.05)
 for (let i = 0; i < 8; i++)
   for (let j = 0; j < 7; j++) {
     const color = j === 4 ? 0x528e88 : 0xa1c6bb
     box(
       partitions,
       color,
-      -3.85 + i * 0.3,
+      -4.61 + i * 0.38,
       0.169 + j * 0.3,
-      -0.05,
-      0.295,
+      1.656,
+      0.375,
       0.295,
       0.028,
     )
     box(
       west,
       color,
-      -3.992,
+      -4.792,
       0.169 + j * 0.3,
-      0.115 + i * 0.265,
+      1.77 + i * 0.225,
       0.025,
       0.295,
-      0.26,
+      0.22,
     )
   }
 export function cutaway(walk, az, el) {
@@ -279,8 +285,8 @@ const glow = new T.MeshBasicMaterial({
 })
 export const patch = plane(shell, glow, 1.19, 0.029, -2.13, 3.74, 3.34)
 patch.rotation.x = -Math.PI / 2
-const win = group(north, '鐵道風景窗', -2.8, 1.69, -4)
-win.scale.set(0.77, 0.86, 0.87)
+const win = group(north, '鐵道風景窗', -3.29, 1.69, -5.2)
+win.scale.set(0.912, 0.86, 0.87)
 for (let s of [-1, 1]) {
   box(win, wood(walnut), s * 1.13, 0, 0.01, 0.115, 1.68, 0.18, 0.015)
   box(win, wood(oak), 0, s * 0.78, 0.01, 2.37, 0.114, 0.18, 0.012)
@@ -330,7 +336,7 @@ for (let s of [-1, 1]) {
 const outsideView = new T.MeshBasicMaterial({ map: view, side: T.DoubleSide })
 for (const [g, x, y, w, h] of [
   [facade, -0.415, 1.665, 1.63, 0.95],
-  [side, 1.72, 1.985, 1.86, 1.11],
+  [side, 2.32, 1.985, 1.86, 1.11],
 ]) {
   plane(g, outsideView, x, y, -0.055, w, h).castShadow = false
   box(g, wood(oak), x, y, 0, 0.05, h, 0.1)

@@ -17,9 +17,9 @@ export function safeSwing(id, player) {
   return true
 }
 export function free(x, z, solids = fixed, panels = []) {
-  if (Math.abs(x) > 4 - radius || z > 4 - radius || z < -5.2 + radius)
+  if (Math.abs(x) > 4.8 - radius || z > 5.2 - radius || z < -5.2 + radius)
     return false
-  if (z < -4 + radius && x < -0.8 + radius) return false
+
   // The platform and balcony are on opposite sides of the north wall.
   if (x >= stairs.left && z >= -4 && z < -4 + radius + 0.04) return false
   for (const [l, h, a, b] of solids) {
