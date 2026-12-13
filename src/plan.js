@@ -17,7 +17,7 @@ export function elevation(x, z) {
 // Each footprint is [centre X, centre Z, width, depth] in world space.
 export const furniture = {
   desk: [-3.24, -4.745, 2.4, 0.68],
-  bed: [-3.61, -1.66, 1.6, 2.1],
+  bed: [-3.61, -1.1, 1.6, 2.1],
   chair: [-2.68, -3.72, 0.56, 0.56],
   shelf: [-1.39, -3.38, 0.47, 1.92],
   luggage: [-1.595, -1.85, 0.66, 0.8],

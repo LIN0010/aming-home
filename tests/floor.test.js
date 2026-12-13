@@ -78,6 +78,7 @@ test('V6 corridor, bedroom footprint and bedside aisle', () => {
   )
   assert.equal(rectangle(walls.bedroomEast)[2], -5.2)
   assert.deepEqual(furniture.bed.slice(2), [1.6, 2.1])
+  assert.ok(Math.abs(rectangle(furniture.bed)[3] - rectangle(walls.bedroomSouth)[2]) < 1e-6)
   assert.ok(
     rectangle(furniture.luggage)[0] - rectangle(furniture.bed)[1] > 0.85,
   )

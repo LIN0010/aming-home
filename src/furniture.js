@@ -128,6 +128,7 @@ for (let i = 0; i <= 4; i++) {
 plant(shelf, -0.42, 2.104, 0, 0.678)
 stack(shelf, 0.32, 2.104, 0, 3)
 const bed = furnishing('bed', '雙人床')
+bed.rotation.y = Math.PI
 bed.scale.set(1.6 / 1.57, 0.93, 2.1 / 2.562)
 
 shade(bed, 0, 0.004, 0, 1.71, 2.83, 0.74)
