@@ -314,9 +314,12 @@ function renderMarkers() {
       const dz =
         door.z + (door.vertical ? door.length / 2 : 0) - eyes.position.z
       const range = Math.hypot(dx, dz)
-      const insideBath = eyes.position.x < -1.75 && eyes.position.z > 1.6
+      // Opposite doors share the corridor. Prefer the one in view.
+      const facing = dx * Math.sin(yaw) + dz * Math.cos(yaw) <= 0.1
+      const insideBath = eyes.position.x < -1 && eyes.position.z > 1.6
       if (
         (id !== 'shower' || insideBath) &&
+        facing &&
         range < best &&
         eyes.position.y < 1.8 &&
         !(eyes.position.x > 3.6 && eyes.position.z < 0)
@@ -336,7 +339,7 @@ function renderMarkers() {
       if (distance > (doors[id] ? 2.6 : 3.5)) hide = true
       const p = eyes.position
       const inBedroom = p.x < -1 && p.z < 0
-      const inBath = p.x < -1.75 && p.z > 1.6
+      const inBath = p.x < -1 && p.z > 1.6
       if (
         id !== 'bedroom' &&
         inBedroom !== ['lamp', 'diary', 'photo', 'ticket'].includes(id)

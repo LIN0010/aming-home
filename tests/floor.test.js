@@ -41,9 +41,9 @@ test('walk from entry into living room, kitchen, bedroom, dry zone, wet zone and
   trip([
     ...hall,
     [-4.32, 0.8],
-    [-1.265, 0.8],
-    [-1.265, 3.2],
-    [0.025, 3.2],
+    [-0.45, 0.8],
+    [-0.45, 3.25],
+    [0.025, 3.25],
     [0.025, 3.77],
     [3.97, 3.77],
   ])
@@ -57,9 +57,10 @@ test('walk from entry into living room, kitchen, bedroom, dry zone, wet zone and
     ],
     { bedroom: 1 },
   )
-  const dry = [...hall, [-1.265, 0.8], [-1.265, 4.09], [-2.22, 4.09]]
-  trip(dry, { bathroom: 1 })
-  trip([...dry, [-2.22, 3.046], [-3.92, 3.046]], { bathroom: 1, shower: 1 })
+  const dry = [...hall, [-1.735, 2.68]]
+  trip([...dry, [-2.91, 2.68], [-3.64, 2.68]], { bathroom: 1 })
+  trip([...dry, [-1.735, 4.46], [-3.56, 4.46], [-3.56, 3.5],
+    [-1.735, 3.5], [-1.735, 0.8]], { bathroom: 1, shower: 1 })
   trip(
     [
       [3.97, 1.19],
@@ -178,4 +179,22 @@ test('legacy saves are imported without obsolete coordinates or invalid IDs', ()
     !('x' in state) && free(spawn.x, spawn.z, fixed, doorPanels(state.doors)),
   )
   assert.equal(restore({ getItem: () => '{' }).page, 0)
+})
+
+test('V8 aligned entrances, dry aisle and wet clearance', () => {
+  const { bedroom, bathroom, shower } = doors
+  assert.equal(bathroom.x, bedroom.x)
+  assert.equal(bathroom.length, bedroom.length)
+  assert.ok(shower.x <= bathroom.x && shower.x + shower.length >= bathroom.x + bathroom.length)
+  assert.deepEqual(furniture.bath.slice(2), [0.8, 1.9])
+  const glass = rectangle(walls.showerGlass)
+  assert.ok(glass[2] - rectangle(furniture.sink)[3] > 0.6)
+  assert.ok(glass[2] - rectangle(furniture.wc)[3] > 0.2)
+  assert.ok(rectangle(furniture.bath)[2] - glass[3] > 0.08)
+  for (const id of ['sink', 'wc', 'bath']) {
+    const [x, z] = furniture[id]
+    assert.equal(free(x, z), false)
+  }
+  for (const x of [-2.01, -1.755, -1.5])
+    trip([[3.97, 1.19], [2.46, 1.19], [2.46, 0.8], [x, 0.8], [x, 4.46]], { bathroom: 1, shower: 1 })
 })

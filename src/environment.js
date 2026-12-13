@@ -69,8 +69,8 @@ function tile(name, x, z, w, d, color, n, m, y) {
     }
 }
 tile('玄關石磚', 3.84, 3.0, 1.92, 4.4, 0xccaf91, 4, 8, 0.011)
-tile('浴室乾區', -3.275, 4.365, 3.05, 1.67, 0xc6d7cf, 8, 7, 0.014)
-tile('浴室濕區', -3.275, 2.565, 3.05, 1.93, 0x79aaa8, 8, 7, 0.014)
+tile('浴室乾區', -2.9, 2.33, 3.8, 1.46, 0xc6d7cf, 10, 4, 0.014)
+tile('浴室濕區', -2.9, 4.13, 3.8, 2.14, 0x79aaa8, 10, 6, 0.014)
 
 tile('陽台磚', 1.9, -4.6, 5.8, 1.2, 0xc29167, 14, 3, 0.011)
 function railing(x, z, width, angle) {
@@ -221,39 +221,28 @@ for (const id of [
 }
 for (const [x, z, w, d] of [
   [-1.755, 0, 0.95, 0.1],
-  [-1.75, 4.2, 0.1, 0.84],
+  [-1.755, 1.6, 0.95, 0.1],
 ]) {
   panel(partitions, x, z, w, d, H - 2.13, 2.13)
   box(partitions, wood(oak), x, 2.14, z, w + 0.04, 0.084, d + 0.048)
 }
-for (let x of [-2.255, -1.255])
-  box(partitions, wood(oak), x, 1.066, 0, 0.05, 2.13, 0.15)
-for (let z of [3.75, 4.65])
-  box(partitions, wood(oak), -1.75, 1.066, z, 0.119, 2.13, 0.05)
-for (let i = 0; i < 8; i++)
-  for (let j = 0; j < 7; j++) {
-    const color = j === 4 ? 0x528e88 : 0xa1c6bb
-    box(
-      partitions,
-      color,
-      -4.61 + i * 0.38,
-      0.169 + j * 0.3,
-      1.656,
-      0.375,
-      0.295,
-      0.028,
-    )
-    box(
-      west,
-      color,
-      -4.792,
-      0.169 + j * 0.3,
-      1.77 + i * 0.225,
-      0.025,
-      0.295,
-      0.22,
-    )
-  }
+for (const z of [0, 1.6])
+  for (const x of [-2.255, -1.255])
+    box(partitions, wood(oak), x, 1.066, z, 0.05, 2.13, 0.15)
+
+// Keep the entrance clear and wrap the tile band around the wet area.
+for (let j = 0; j < 7; j++) {
+  const color = j === 4 ? 0x528e88 : 0xa1c6bb
+  const y = 0.169 + j * 0.3
+  for (let i = 0; i < 7; i++)
+    box(partitions, color, -4.59 + i * 0.33, y, 1.656, 0.325, 0.295, 0.028)
+  for (let i = 0; i < 12; i++)
+    box(west, color, -4.792, y, 1.81 + i * 0.29, 0.025, 0.295, 0.285)
+  for (let i = 0; i < 6; i++)
+    box(partitions, color, -1.058, y, 3.34 + i * 0.33, 0.025, 0.295, 0.325)
+  for (let i = 0; i < 11; i++)
+    box(south, color, -4.63 + i * 0.338, y, 5.155, 0.333, 0.295, 0.025)
+}
 export function cutaway(walk, az, el) {
   const overhead = el > 1.22
   north.visible = walk || (!overhead && Math.cos(az) > 0.04)
