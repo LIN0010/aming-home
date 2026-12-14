@@ -32,6 +32,9 @@ export const walls = {
 const fridgeBack = walls.bathEast[0] + walls.bathEast[2] / 2 + 0.03
 const fridgeDepth = 0.66
 const fridgeWidth = 0.611
+const counter = [0.87, 4.64, 3.49, 0.69]
+// Facing the fridge, right is north (-Z). Leave 25 cm from the counter.
+const fridgeZ = rectangle(counter)[2] - 0.25 - fridgeWidth / 2
 export const furniture = {
   desk: [-3.24, -4.745, 2.4, 0.68],
   bed: [-3.61, -1.1, 1.6, 2.1],
@@ -45,8 +48,8 @@ export const furniture = {
   island: [1.33, 2.57, 2, 1],
   seatA: [0.86, 1.71, 0.44, 0.44],
   seatB: [1.8, 1.71, 0.44, 0.44],
-  counter: [0.87, 4.64, 3.49, 0.69],
-  fridge: [fridgeBack + fridgeDepth / 2, 3.9, fridgeDepth, fridgeWidth],
+  counter,
+  fridge: [fridgeBack + fridgeDepth / 2, fridgeZ, fridgeDepth, fridgeWidth],
   shoe: [4.49, 3.25, 0.45, 1.26],
   bath: [-4.28, 4.125, 0.8, 1.9],
   sink: [-2.91, 2.05, 0.84, 0.7],

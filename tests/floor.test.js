@@ -42,9 +42,9 @@ test('walk from entry into living room, kitchen, bedroom, dry zone, wet zone and
     ...hall,
     [-4.32, 0.8],
     [-0.45, 0.8],
-    [-0.45, 3.25],
-    [0.16, 3.25],
-    [0.16, 3.77],
+    [-0.45, 3.12],
+    [0.12, 3.12],
+    [0.12, 3.77],
     [3.97, 3.77],
   ])
   trip(
@@ -203,6 +203,8 @@ test('V8 aligned entrances, dry aisle and wet clearance', () => {
 test('fridge opens toward the island with space to stand and a moving collision', () => {
   const [back, front] = rectangle(furniture.fridge)
   assert.ok(Math.abs(back - rectangle(walls.bathEast)[1] - 0.03) < 1e-6)
+  const gap = rectangle(furniture.counter)[2] - rectangle(furniture.fridge)[3]
+  assert.ok(Math.abs(gap - 0.25) < 1e-6)
   const id = 'fridgeDoor'
   const closed = panel(id, 0)
   const open = panel(id, 1)
@@ -219,6 +221,16 @@ test('fridge opens toward the island with space to stand and a moving collision'
   assert.ok(closed.z - closed.clearance > rectangle(furniture.island)[3])
   assert.ok(closed.z + reach < rectangle(furniture.counter)[2])
   assert.ok(closed.x + reach < 0.8 - 0.176)
+  assert.ok(closed.x - closed.clearance > rectangle(walls.bathEast)[1])
+  for (let degree = 0; degree <= 90; degree++) {
+    const leaf = panel(id, degree / 90)
+    assert.ok(free(0.8, 3.83, fixed, [leaf]))
+    const tipX = leaf.x + leaf.length * Math.cos(leaf.angle)
+    const tipZ = leaf.z - leaf.length * Math.sin(leaf.angle)
+    assert.equal(free(tipX, tipZ, [], [leaf]), false)
+  }
+  // Walk up to the open shelves, then back out through the kitchen aisle.
+  trip([[3.97, 3.83], [0.8, 3.83], [0.08, 3.83], [3.97, 3.83]], { fridgeDoor: 1 })
   for (const fridgeDoor of [0, 1])
     trip([[3.97, 3.83], [0.8, 3.83]], { fridgeDoor })
 })
