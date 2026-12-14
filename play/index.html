@@ -8,8 +8,8 @@
     />
     <link rel="icon" href="data:," />
     <title>阿明的小窩｜尋軌：阿明的日記</title>
-    <script type="module" crossorigin src="./assets/index-CMH5VczK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BwQ5a4m1.css">
+    <script type="module" crossorigin src="./assets/index-Clv_oyAO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CokOI4my.css">
   </head>
   <body>
     <canvas id="world" aria-label="阿明的 3D 住宅"></canvas>
@@ -97,6 +97,45 @@
       <button id="close" aria-label="關閉"><i data-lucide="x"></i></button>
       <article></article>
     </dialog>
+    <button class="pill" hidden id="remote">電視遙控器</button>
+    <dialog id="tvDialog" aria-labelledby="tvTitle">
+      <form id="tune">
+        <h2 id="tvTitle">客廳電視</h2>
+        <label for="videoLink">YouTube 影片連結</label>
+        <input
+          id="videoLink"
+          type="text"
+          inputmode="url"
+          placeholder="https://youtu.be/…"
+          required
+          autocomplete="off"
+          autofocus
+        />
+        <small>支援一般影片、短網址及 Shorts</small>
+        <p role="alert" id="invalidLink"></p>
+        <div class="tvChoices">
+          <button class="action" id="watch">坐上沙發觀看</button>
+          <button type="button" id="cancelTV">取消</button>
+        </div>
+      </form>
+    </dialog>
+    <section hidden id="broadcast" aria-label="客廳電視">
+      <div id="display"></div>
+      <div id="tvNotice" hidden>
+        <strong role="status" id="tvMessage"></strong>
+        <a id="externalTV" target="_blank" rel="noopener noreferrer"
+          >前往 YouTube ↗</a
+        >
+      </div>
+      <div class="pill" id="tvBar">
+        <button id="playTV">播放</button>
+        <label
+          >音量<input id="tvVolume" type="range" min="0" max="100" value="55"
+        /></label>
+        <button id="retune">換片</button>
+        <button id="powerOff">關機</button>
+      </div>
+    </section>
     <div id="loading">正在開啟阿明的小窩…</div>
   </body>
 </html>

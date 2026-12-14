@@ -556,3 +556,171 @@ body .marker.rest {
     left: -8px;
   }
 }
+
+/* The player owns its full rectangle. All game controls stay outside it. */
+#tvDialog {
+  border: 1px solid #f6ddbb;
+  box-shadow: 0 18px 60px #32150852;
+}
+#videoLink {
+  width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #ceb59a;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  user-select: text;
+}
+#tvDialog small {
+  font: inherit;
+  font-size: 13px;
+  color: #815e43;
+}
+#invalidLink {
+  color: #a43915;
+  font-size: 14px;
+}
+.tvChoices,
+#tvBar label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tvChoices button,
+#tvBar button {
+  padding: 10px 16px;
+  border-radius: 26px;
+}
+#display,
+#remote,
+#tvBar,
+#tvNotice {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+#remote,
+#tvBar {
+  bottom: 164px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+#remote {
+  padding: 10px 20px;
+}
+#tvBar {
+  gap: 4px;
+}
+#tvBar label {
+  gap: 5px;
+  font-size: 13px;
+}
+#tvVolume {
+  width: 86px;
+}
+#playTV {
+  background: var(--rust);
+  color: white;
+}
+#display {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background: #161613;
+}
+#display iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+#display.floating,
+#tvNotice {
+  width: min(540px, 94vw, calc((100dvh - 300px) * 1.77));
+  min-width: min(94vw, 356px);
+  top: calc(50% - 42px);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 5px #513522,
+    0 10px 32px #34180355;
+}
+#display.floating {
+  aspect-ratio: 16/9;
+  min-height: 200px;
+}
+#tvNotice {
+  padding: 24px;
+  background: #fff7e8;
+  text-align: center;
+  border-radius: 12px;
+}
+#tvNotice a {
+  display: block;
+  margin-top: 12px;
+  color: #963d22;
+}
+@media (max-width: 650px) {
+  #tvBar,
+  #remote {
+    bottom: 198px;
+  }
+  #tvBar button {
+    padding: 10px;
+  }
+  #tvVolume {
+    width: clamp(50px, 18vw, 86px);
+  }
+  #display.floating,
+  #tvNotice {
+    top: calc(50% - 80px);
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #display.floating,
+  #tvNotice {
+    left: 32%;
+    top: 50%;
+    width: min(56vw, 80vh);
+    min-width: 200px;
+  }
+  #tvBar {
+    left: auto;
+    right: 2%;
+    bottom: 34%;
+    flex-wrap: wrap;
+    width: 32%;
+    transform: none;
+    border-radius: 18px;
+    justify-content: center;
+  }
+  #tvBar button {
+    padding: 7px;
+  }
+  #tvVolume {
+    width: 60px;
+  }
+  body:has(#broadcast:not([hidden])) #doorAction {
+    right: 5%;
+    left: auto;
+    transform: none;
+    bottom: 17%;
+  }
+}
+@media (max-width: 650px) and (max-height: 690px) and (orientation: portrait) {
+  #tvBar {
+    bottom: 158px;
+  }
+  #display.floating,
+  #tvNotice {
+    top: calc(50% - 68px);
+  }
+  body:has(#broadcast:not([hidden])) #doorAction {
+    bottom: 98px;
+  }
+}

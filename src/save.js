@@ -26,7 +26,7 @@ export function restore(storage) {
       storage.getItem(saveKey) ?? storage.getItem('aming-room-v1'),
     )
     if (!data) return state
-    for (const key of ['night', 'rain', 'lamp', 'radio', 'tv', 'pose'])
+    for (const key of ['night', 'rain', 'lamp', 'radio', 'pose'])
       if (typeof data[key] === 'boolean') state[key] = data[key]
     if (Number.isFinite(data.volume))
       state.volume = Math.min(100, Math.max(0, data.volume))

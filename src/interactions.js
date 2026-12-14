@@ -112,7 +112,7 @@ export function interact(id) {
   if (id === 'lamp' || id === 'radio' || id === 'tv') {
     state[id] = !state[id]
     if (id === 'radio' && state.radio) muted = false
-    toast(labels[id] + (state[id] ? '已開啟' : '已關閉'))
+    if (id !== 'tv') toast(labels[id] + (state[id] ? '已開啟' : '已關閉'))
   }
   if (id === 'photo')
     show(
@@ -194,7 +194,7 @@ export function bind(mode, reset, apply, allow) {
   })
   $('#help').onclick = () => {
     show(
-      '<h2>探索小窩</h2><p>微縮視角　拖曳旋轉，滾輪或雙指縮放。按下 ↺ 可回到預設視角。</p><p>第一人稱　用 WASD 或左下搖桿移動，拖曳畫面環視。</p><p>微縮時點家具或金點即可坐下、躺下或進入浴缸。走近時按 E 或點提示，拖曳環顧，再按 E 或點起身離開。</p><p>從玄關直走可上下樓梯，往左走向客廳與廚房。點菱形門標開門，或靠近門口按 E。白點可操作電視、收音機與臥室物品。</p><p>右上角可切換日夜、晴雨。點喇叭開啟環境音，面板內可靜音與調整音量。</p><button id="pose" class="action">' +
+      '<h2>探索小窩</h2><p>微縮視角　拖曳旋轉，滾輪或雙指縮放。按下 ↺ 可回到預設視角。</p><p>第一人稱　用 WASD 或左下搖桿移動，拖曳畫面環視。</p><p>微縮時點家具或金點即可坐下、躺下或進入浴缸。走近時按 E 或點提示，拖曳環顧，再按 E 或點起身離開。</p><p>從玄關直走可上下樓梯，往左走向客廳與廚房。點菱形門標開門，或靠近門口按 E。點電視或沙發上的遙控器，貼上 YouTube 連結觀看。起身會關機。白點也可操作收音機與臥室物品。</p><p>右上角可切換日夜、晴雨。點喇叭開啟環境音，面板內可靜音與調整音量。</p><button id="pose" class="action">' +
         (state.pose ? '隱藏' : '顯示') +
         '坐姿木偶</button>',
     )

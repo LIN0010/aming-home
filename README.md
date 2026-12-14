@@ -3,6 +3,14 @@
 
 [開啟遊戲](https://lin0010.github.io/aming-home/play/) · [開發與驗收指南](GUIDE.md)
 
+## 客廳電視
+
+點電視或沙發上的「電視遙控器」貼上 YouTube 影片連結。起身會自動關機。
+
+[輸入連結](docs/youtube/input.webp) · [連線失敗](docs/youtube/error.webp) · [桌面貼合測試](docs/youtube/frame.webp) · [手機獨立視窗測試](docs/youtube/mobile-frame.webp)
+
+雲端環境無法連線至 YouTube，貼合與手機畫面使用本機測試 iframe。驗收方式見 GUIDE.md。
+
 ## 第一人稱姿勢
 
 微縮視角點家具或金點。第一人稱靠近後按 E 或點提示，拖曳環顧，再按 E 或點起身離開。
