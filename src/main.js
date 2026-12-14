@@ -188,6 +188,7 @@ const switchView = bind(
 const dialog = document.querySelector('dialog')
 const tvDialog = document.querySelector('#tvDialog')
 tvControl = setupTV({
+  obstacles: [partitions, joinery, ...Object.values(furnishings)],
   onSofa: () => (resting?.item === 'sofa' ? resting : null),
   sit: () => {
     if (resting) switchView(true)
@@ -240,7 +241,7 @@ canvas.onpointermove = (e) => {
       el = clamp(el + dy * 0.006, 0.1, 1.46)
     }
   } else {
-    if (motion) return
+    if (motion || tvControl.expanded) return
     yaw -= dx * 0.005
     pitch = clamp(
       pitch - dy * 0.005,
@@ -320,6 +321,10 @@ stick.onlostpointercapture = () => {
 }
 window.onkeydown = (e) => {
   if (tvDialog.open || dialog.open) return
+  if (tvControl.expanded) {
+    if (e.code === 'Escape') tvControl.roomView()
+    return
+  }
   move()
   if (e.code === 'KeyE' && !e.repeat && !dialog.open && camera === eyes)
     useAction()
@@ -335,7 +340,14 @@ function move() {
   const now = performance.now(),
     seconds = Math.min(1.5, (now - lastInput) / 1000)
   lastInput = now
-  if (camera !== eyes || dialog.open || tvDialog.open || resting) return
+  if (
+    camera !== eyes ||
+    dialog.open ||
+    tvDialog.open ||
+    resting ||
+    tvControl.expanded
+  )
+    return
   const side = axis.x + keys.has('KeyD') - keys.has('KeyA')
   const forward = keys.has('KeyW') - keys.has('KeyS') - axis.y
   if (
@@ -377,7 +389,12 @@ function useAction() {
   if (resting) {
     const end = landing(resting, currentDoors())
     if (!end) return toast('請先讓出起身空間，或按 ↺ 回玄關')
-    tvControl.off()
+    if (tvControl.active && resting.item === 'sofa') {
+      // Stand facing the same direction, without losing the current broadcast.
+      end.yaw = yaw
+      end.pitch = pitch
+      tvControl.roomView()
+    }
     startMotion(end, true)
   } else if (nearby) interact(nearby)
   else if (offer && offer === nearbyPose(eyes.position, yaw, currentDoors()))
@@ -527,13 +544,12 @@ function renderMarkers() {
 let last = 0
 function frame(now) {
   const walk = camera === eyes
-  if (
-    updateDoors(
-      state,
-      walk ? eyes.position : null,
-      Math.min(0.25, (now - last) / 1000),
-    )
-  ) {
+  const doorsMoved = updateDoors(
+    state,
+    walk ? eyes.position : null,
+    Math.min(0.25, (now - last) / 1000),
+  )
+  if (doorsMoved) {
     renderer.shadowMap.needsUpdate = true
     dirty = true
   }
@@ -549,12 +565,6 @@ function frame(now) {
     move()
     animateRest(now)
     eyes.rotation.set(pitch, yaw, 0, 'YXZ')
-    const desired = motion ? 1 : tvControl.zoom
-    if (eyes.zoom !== desired) {
-      eyes.zoom = desired
-      eyes.updateProjectionMatrix()
-      dirty = true
-    }
   }
 
   if (!animateSky(now / 1000, state.rain) && !dirty) return
@@ -562,7 +572,7 @@ function frame(now) {
   cutaway(walk, az, el)
   renderer.render(scene, camera)
   renderMarkers()
-  tvControl.render(camera, !!motion)
+  tvControl.render(camera, !!motion, doorsMoved)
 }
 frame(0)
 document.querySelector('#loading').hidden = true

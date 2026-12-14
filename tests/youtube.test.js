@@ -82,3 +82,33 @@ for (const pose of [poses.sofaLeft, poses.sofaRight])
       assert.equal(projection(camera, screen, 1130, 764), null)
     },
   )
+
+test('room view preserves FOV, shrinks with distance, and never shows the reverse face', () => {
+  const screen = new Mesh(new PlaneGeometry(1.42, 0.737))
+  screen.updateMatrixWorld()
+  const camera = new PerspectiveCamera(77, 2560 / 1650, 0.035, 35)
+  function at(z) {
+    camera.position.z = z
+    camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    return projection(camera, screen, 2560, 1650)
+  }
+  const near = at(1.8)
+  const sofa = at(3.1)
+  assert.ok(near.width > sofa.width && near.height > sofa.height)
+  assert.equal(camera.zoom, 1)
+  assert.equal(at(5), null)
+  assert.equal(at(-2), null)
+  assert.equal(at(0.01), null)
+})
+
+test('a wall between the eye and TV blocks inline display, one behind the TV does not', () => {
+  const screen = new Mesh(new PlaneGeometry(1.42, 0.737))
+  const wall = new Mesh(new BoxGeometry(3, 3, 0.1))
+  const eye = new Vector3(0, 0, 3)
+  for (const z of [1, -1]) {
+    wall.position.z = z
+    wall.updateMatrixWorld()
+    assert.equal(clearView(eye, screen, [wall]), z < 0)
+  }
+})

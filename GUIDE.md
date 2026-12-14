@@ -19,13 +19,17 @@ npm run dev
 
 1. 在微縮視角點電視，或坐到任一沙發座位後點「電視遙控器」。貼上 youtube.com/watch、youtu.be 或 youtube.com/shorts 的影片連結。未入座時，送出後會坐到左席。
 2. 以允許嵌入的影片測試原生控制、播放、暫停、換片及音量。自動播放受阻時請點「播放」。部分手機僅允許用系統音量鍵調整音量。
-3. 拖曳播放器外的空間環顧。兩個座位各自以九條視線檢查家具遮擋。畫面足夠大且四角完整可見時，以 CSS matrix3d 將 iframe 對齊 Three.js 電視平面。螢幕過小、轉頭或有遮擋時改用獨立視窗，保留同一個 iframe，不裁切播放器。
-4. 換片時暫停播放。關機、起身、視角切換、重設位置會移除播放器。重新整理後再點電視會帶入最近一次送出的有效連結，不自動播放。網址存於此瀏覽器的 localStorage（aming-home-youtube）。
+3. 預設保留原來的房間視角。按「放大觀看」後用「返回房間視野」回到同一位置，切換時不重新建立 iframe。測試播放與暫停兩種狀態，查看進度及音量有沒有改變。
+4. 拖曳播放器外的空間環顧，在沙發按「起身」後繼續走動。換片時暫停播放，關機、視角模式切換或重設位置才移除播放器。重新整理後再點電視會帶入最近一次送出的有效連結，不自動播放。網址存於此瀏覽器的 localStorage（aming-home-youtube）。
 5. 使用禁止嵌入或不存在的影片確認錯誤原因與「前往 YouTube」。輸入欄只解析支援網址的 ID，原始連結不會用作 iframe 來源。
 
-使用 [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) 與 [官方播放器參數](https://developers.google.com/youtube/player_parameters)。送出影片時才向 YouTube 載入腳本和影音，未打包影片。
+### 螢幕投影與限制
 
-本次雲端驗證連線至 YouTube 收到 403。桌面 Chromium 與手機觸控模擬使用本機測試 iframe 檢查尺寸、點擊、播放事件、換片、音量、錯誤 150、起身和重新載入。尚待可連線環境確認真實影音、手機自動播放限制與原生控制。
+以 Three.js 的相機、電視平面及 CSS matrix3d 對齊四角。玩家移動或門片變動時，以九條視線檢查隔牆、門和家具。細小遮擋物可能落在取樣點之間。從電視背後、畫面出框、被擋住，或投影寬高不足 200 × 200 CSS 像素時，播放器會移到獨立小窗。場景裡的電視此時顯示原有的鐵道圖，走近、轉回可見且尺寸足夠時自動重新貼合。小窗保留完整操作介面，不裁切或複製跨來源影片。
+
+使用 [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference#Requirements) 與 [官方播放器參數](https://developers.google.com/youtube/player_parameters)。送出影片時才向 YouTube 載入腳本和影音，未打包影片。
+
+本輪連線至 YouTube 及文件收到 HTTP 403。Chromium 測試以本機 iframe 播放帶時間碼的 WebM 測試片，透過測試替身模擬 API。桌面用 2560 × 1650 CSS 像素驗證沙發視角貼合，390 × 844 模擬手機驗證小窗、觸控與搖桿。播放中與暫停時切換，播放器只建立一次，音量維持 37%。真實 YouTube 影音、廣告、原生控制與實體手機仍需連網驗收。
 
 ## 第一人稱姿勢
 

@@ -1,7 +1,6 @@
 import { loadAPI, videoId, playerError } from './youtube'
 import { projection, clearView } from './tvProjection'
 import { tvPlane } from './living'
-import { furnishings } from './model'
 
 const $ = (id) => document.getElementById(id)
 const dialog = $('tvDialog'),
@@ -17,8 +16,22 @@ try {
   recent = localStorage.getItem(storageKey) || ''
 } catch {}
 
-export function setupTV({ onSofa, sit, power, release, redraw }) {
-  let session, player, ready, playing, timer, clear, seat
+export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
+  let session,
+    player,
+    ready,
+    playing,
+    timer,
+    expanded = false
+  function setExpanded(value) {
+    expanded = value
+    release()
+    bar.classList.toggle('expanded', value)
+    $('tvSize').textContent = value ? '返回房間視野' : '放大觀看'
+    $('tvSize').setAttribute('aria-pressed', String(value))
+    redraw()
+  }
+  $('tvSize').onclick = () => setExpanded(!expanded)
   function notice(text, error = false) {
     $('tvMessage').textContent = text
     $('tvNotice').hidden = !text
@@ -35,6 +48,8 @@ export function setupTV({ onSofa, sit, power, release, redraw }) {
   function destroy() {
     clearTimeout(timer)
     session = null
+    setExpanded(false)
+    $('tvSize').disabled = true
     // An iframe can disappear during network failure or page teardown.
     try {
       if (ready) player.pauseVideo()
@@ -61,7 +76,8 @@ export function setupTV({ onSofa, sit, power, release, redraw }) {
     pause()
     link.value = recent
     $('invalidLink').textContent = ''
-    $('watch').textContent = onSofa() ? '載入影片' : '坐上沙發觀看'
+    $('watch').textContent =
+      onSofa() || !bar.hidden ? '載入影片' : '坐上沙發觀看'
     dialog.showModal()
     link.select()
   }
@@ -84,6 +100,7 @@ export function setupTV({ onSofa, sit, power, release, redraw }) {
         if (session !== current) return
         clearTimeout(timer)
         ready = true
+        $('tvSize').disabled = false
         play.disabled = volume.disabled = false
         e.target.setVolume(Number(volume.value))
         if (document.hidden || document.querySelector('dialog[open]')) pause()
@@ -145,7 +162,7 @@ export function setupTV({ onSofa, sit, power, release, redraw }) {
       localStorage.setItem(storageKey, recent)
     } catch {}
     dialog.close()
-    if (!onSofa()) sit()
+    if (bar.hidden && !onSofa()) sit()
     start(id)
   }
   $('cancelTV').onclick = () => dialog.close()
@@ -172,24 +189,26 @@ export function setupTV({ onSofa, sit, power, release, redraw }) {
     attributeFilter: ['open'],
   })
 
-  function render(camera, moving) {
+  // Door motion and player movement can change the sightline. Looking around
+  // changes the projection, but does not require a new furniture raycast.
+  let lastEye, visible
+  function render(camera, moving, doorsMoved) {
+    if (doorsMoved) lastEye = null
     $('remote').hidden = !onSofa() || moving || !bar.hidden
-    if (!session || moving) {
-      seat = null
-      return
+    if (!session || (moving && session.mount)) return
+    // Move only the CSS box. Never detach/reparent an iframe during playback.
+    const fit =
+      !expanded && projection(camera, tvPlane, innerWidth, innerHeight)
+    if (fit && !lastEye?.equals(camera.position)) {
+      visible = clearView(camera.position, tvPlane, obstacles)
+      lastEye = camera.position.clone()
     }
-    if (seat !== onSofa()) {
-      seat = onSofa()
-      const obstacles = Object.entries(furnishings)
-        .filter(([key]) => key !== 'media' && key !== 'sofa')
-        .map(([, obj]) => obj)
-      clear = clearView(camera.position, tvPlane, obstacles)
-    }
-    const fit = clear && projection(camera, tvPlane, innerWidth, innerHeight)
-    display.classList.toggle('floating', !fit)
-    display.style.width = fit ? fit.width + 'px' : ''
-    display.style.height = fit ? fit.height + 'px' : ''
-    display.style.transform = fit ? fit.transform : ''
+    const inline = fit && visible
+    const mode = expanded ? 'cinema' : inline ? 'screen' : 'dock'
+    if (display.className !== mode) display.className = mode
+    display.style.width = inline ? fit.width + 'px' : ''
+    display.style.height = inline ? fit.height + 'px' : ''
+    display.style.transform = inline ? fit.transform : ''
     if (session.mount) {
       session.mount()
       session.mount = null
@@ -202,10 +221,9 @@ export function setupTV({ onSofa, sit, power, release, redraw }) {
     get active() {
       return !bar.hidden
     },
-    get zoom() {
-      return session && innerWidth > 650 && innerHeight >= 610
-        ? Math.max(1, Math.min(2.6, 1850 / innerHeight))
-        : 1
+    roomView: () => setExpanded(false),
+    get expanded() {
+      return expanded
     },
   }
 }

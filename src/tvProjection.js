@@ -1,7 +1,6 @@
 import { Matrix4, Vector3, Raycaster } from 'three'
 
-// Check the physical sightline once per stationary seat. Camera turns do not
-// affect the segment from the player's eye to a point on the TV.
+// Test the sightline in world space, including wall partitions and moving doors.
 export function clearView(eye, screen, obstacles) {
   const ray = new Raycaster()
   const { width, height } = screen.geometry.parameters
@@ -10,7 +9,7 @@ export function clearView(eye, screen, obstacles) {
       const delta = screen
         .localToWorld(new Vector3(u * width, v * height, 0))
         .sub(eye)
-      ray.far = delta.length() - 0.01
+      ray.far = delta.length() - 0.003
       ray.set(eye, delta.normalize())
       if (
         ray
@@ -26,6 +25,11 @@ export function clearView(eye, screen, obstacles) {
 // Preserve homogeneous W so the browser maps pointer events in perspective.
 export function projection(camera, screen, w, h) {
   const { width, height } = screen.geometry.parameters
+  const normal = new Vector3(0, 0, 1).transformDirection(screen.matrixWorld)
+  const toEye = camera.position
+    .clone()
+    .sub(new Vector3().setFromMatrixPosition(screen.matrixWorld))
+  if (toEye.dot(normal) <= camera.near) return null
   const clip = new Matrix4()
     .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     .multiply(screen.matrixWorld)
@@ -52,15 +56,23 @@ export function projection(camera, screen, w, h) {
   for (const x of [-width / 2, width / 2])
     for (const y of [-height / 2, height / 2]) {
       const p = new Vector3(x, y, 0)
-      if (p.clone().applyMatrix4(clip).z > 1) return null
+      if (Math.abs(p.clone().applyMatrix4(clip).z) > 1) return null
       p.applyMatrix4(matrix)
-      if (p.x < 12 || p.x > w - 12 || p.y < 100 || p.y > h - 195) return null
+      if (
+        p.x < 12 ||
+        p.x > w - 12 ||
+        p.y < 100 ||
+        p.y > h - (w <= 650 ? 264 : 228)
+      )
+        return null
       corners.push(p)
     }
   const [a, b, c, d] = corners
   const frameWidth = Math.round((c.x - a.x + d.x - b.x) / 2)
   const frameHeight = Math.round((a.y - b.y + c.y - d.y) / 2)
-  if (Math.min(a.y - b.y, c.y - d.y) < 200 || frameWidth < 356) return null
+  // YouTube requires a visible viewport of at least 200 × 200 pixels.
+  // Check the foreshortened edges as well as the iframe's own layout size.
+  if (Math.min(a.y - b.y, c.y - d.y, c.x - a.x, d.x - b.x) < 200) return null
   matrix
     .multiply(new Matrix4().makeTranslation(-width / 2, height / 2, 0))
     .multiply(
