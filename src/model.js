@@ -106,9 +106,12 @@ export function line(p, m, points, r) {
     0,
   )
 }
+export const furnishings = {}
 export function furnishing(id, name) {
   const [x, z] = furniture[id]
-  return group(room, name, x, 0, z)
+  const model = group(room, name, x, 0, z)
+  furnishings[id] = model
+  return model
 }
 export function target(id, o, x, y, z) {
   targets[id] = { o, anchor: place(o, new T.Object3D(), x, y, z) }
