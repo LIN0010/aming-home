@@ -1,6 +1,7 @@
 import { railway } from './railway'
 import { fixed, doors, spawn, elevation } from './plan'
 import { joinery, updateDoors, currentDoors } from './doors'
+import { setupTV } from './tv'
 import { television } from './living'
 import './stairs'
 import './kitchen'
@@ -104,7 +105,7 @@ function resize() {
 }
 window.addEventListener('resize', resize)
 resize()
-let resting, motion, offer
+let resting, motion, offer, tvControl
 const pointers = new Map(),
   keys = new Set()
 const stick = document.querySelector('#stick'),
@@ -123,6 +124,7 @@ function clearPose() {
   releaseControls()
 }
 function reset() {
+  tvControl?.off()
   clearPose()
   dirty = true
   az = 0.29
@@ -184,6 +186,26 @@ const switchView = bind(
 )
 
 const dialog = document.querySelector('dialog')
+const tvDialog = document.querySelector('#tvDialog')
+tvControl = setupTV({
+  onSofa: () => (resting?.item === 'sofa' ? resting : null),
+  sit: () => {
+    if (resting) switchView(true)
+    enterPose(poses.sofaLeft)
+  },
+  power: (on) => {
+    if (state.tv !== on) interact('tv')
+  },
+  redraw: () => {
+    dirty = true
+  },
+  release: releaseControls,
+})
+function activate(id) {
+  if (id === 'tv') {
+    if (!motion) tvControl.open()
+  } else interact(id)
+}
 let pinch = 0,
   moved = false
 const distance = () => {
@@ -262,7 +284,7 @@ canvas.onpointerup = (e) => {
     }
   }
   const chosen = hits.sort((a, b) => a[0] - b[0])[0]?.[1]
-  if (typeof chosen === 'string') interact(chosen)
+  if (typeof chosen === 'string') activate(chosen)
   else if (chosen) enterPose(chosen)
 }
 canvas.onpointercancel = (e) => pointers.delete(e.pointerId)
@@ -297,6 +319,7 @@ stick.onlostpointercapture = () => {
   stick.firstChild.style.transform = ''
 }
 window.onkeydown = (e) => {
+  if (tvDialog.open || dialog.open) return
   move()
   if (e.code === 'KeyE' && !e.repeat && !dialog.open && camera === eyes)
     useAction()
@@ -312,7 +335,7 @@ function move() {
   const now = performance.now(),
     seconds = Math.min(1.5, (now - lastInput) / 1000)
   lastInput = now
-  if (camera !== eyes || dialog.open || resting) return
+  if (camera !== eyes || dialog.open || tvDialog.open || resting) return
   const side = axis.x + keys.has('KeyD') - keys.has('KeyA')
   const forward = keys.has('KeyW') - keys.has('KeyS') - axis.y
   if (
@@ -354,6 +377,7 @@ function useAction() {
   if (resting) {
     const end = landing(resting, currentDoors())
     if (!end) return toast('請先讓出起身空間，或按 ↺ 回玄關')
+    tvControl.off()
     startMotion(end, true)
   } else if (nearby) interact(nearby)
   else if (offer && offer === nearbyPose(eyes.position, yaw, currentDoors()))
@@ -385,7 +409,7 @@ for (let [id, t] of Object.entries(targets)) {
   const label = doors[id]?.name ?? labels[id]
   b.innerHTML = '<span>' + label + '</span>'
   b.setAttribute('aria-label', label)
-  b.onclick = () => interact(id)
+  b.onclick = () => activate(id)
   document.querySelector('#markers').append(b)
   t.anchor.getWorldPosition((t.position = new T.Vector3()))
 }
@@ -464,6 +488,7 @@ function renderMarkers() {
       if ((p.x > 3.6 && p.z < 0) || (p.z < -4 && p.x > -1 && id !== 'balcony'))
         hide = true
     }
+    if (id === 'tv' && tvControl.active) hide = true
     button.hidden = hide
     if (!hide)
       button.style.transform =
@@ -524,6 +549,12 @@ function frame(now) {
     move()
     animateRest(now)
     eyes.rotation.set(pitch, yaw, 0, 'YXZ')
+    const desired = motion ? 1 : tvControl.zoom
+    if (eyes.zoom !== desired) {
+      eyes.zoom = desired
+      eyes.updateProjectionMatrix()
+      dirty = true
+    }
   }
 
   if (!animateSky(now / 1000, state.rain) && !dirty) return
@@ -531,11 +562,13 @@ function frame(now) {
   cutaway(walk, az, el)
   renderer.render(scene, camera)
   renderMarkers()
+  tvControl.render(camera, !!motion)
 }
 frame(0)
 document.querySelector('#loading').hidden = true
 renderer.setAnimationLoop(frame)
 canvas.addEventListener('webglcontextlost', () => {
+  tvControl.off()
   const layer = document.querySelector('#loading')
   layer.hidden = false
   layer.innerHTML =
