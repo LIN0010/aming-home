@@ -43,8 +43,8 @@ test('walk from entry into living room, kitchen, bedroom, dry zone, wet zone and
     [-4.32, 0.8],
     [-0.45, 0.8],
     [-0.45, 3.25],
-    [0.025, 3.25],
-    [0.025, 3.77],
+    [0.16, 3.25],
+    [0.16, 3.77],
     [3.97, 3.77],
   ])
   trip(
@@ -89,7 +89,7 @@ test('V6 corridor, bedroom footprint and bedside aisle', () => {
   }
 })
 test('four closed leaves block the passage, open leaves keep their own collision', () => {
-  for (const id of doorIds) {
+  for (const id of doorIds.filter((id) => id !== 'fridgeDoor')) {
     const { x, z, length, vertical } = doors[id]
     const p = {
       x: x + (vertical ? 0 : length / 2),
@@ -198,4 +198,27 @@ test('V8 aligned entrances, dry aisle and wet clearance', () => {
   }
   for (const x of [-2.01, -1.755, -1.5])
     trip([[3.97, 1.19], [2.46, 1.19], [2.46, 0.8], [x, 0.8], [x, 4.46]], { bathroom: 1, shower: 1 })
+})
+
+test('fridge opens toward the island with space to stand and a moving collision', () => {
+  const [back, front] = rectangle(furniture.fridge)
+  assert.ok(Math.abs(back - rectangle(walls.bathEast)[1] - 0.03) < 1e-6)
+  const id = 'fridgeDoor'
+  const closed = panel(id, 0)
+  const open = panel(id, 1)
+  assert.ok(closed.x - 0.097 / 2 > front)
+  assert.equal(closed.angle, -Math.PI / 2)
+  assert.equal(open.angle, 0)
+  assert.equal(free(-0.02, 3.9, fixed, [closed]), false)
+  assert.equal(free(-0.02, 3.9, fixed, [open]), true)
+  assert.equal(free(0.35, open.z, fixed, [open]), false)
+  assert.equal(safeSwing(id, { x: 0.19, z: 3.9 }), false)
+  assert.equal(safeSwing(id, { x: 0.8, z: 3.83 }), true)
+  // Bound the entire sweep including the handle and the door corners.
+  const reach = Math.hypot(closed.length, closed.clearance)
+  assert.ok(closed.z - closed.clearance > rectangle(furniture.island)[3])
+  assert.ok(closed.z + reach < rectangle(furniture.counter)[2])
+  assert.ok(closed.x + reach < 0.8 - 0.176)
+  for (const fridgeDoor of [0, 1])
+    trip([[3.97, 3.83], [0.8, 3.83]], { fridgeDoor })
 })

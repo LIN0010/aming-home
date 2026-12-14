@@ -7,7 +7,8 @@ export function touches(p, leaf) {
   const along = dx * Math.cos(angle) - dz * Math.sin(angle)
   const across = dx * Math.sin(angle) + dz * Math.cos(angle)
   return (
-    Math.hypot(across, Math.max(0, -along, along - length)) < radius + 0.033
+    Math.hypot(across, Math.max(0, -along, along - length)) <
+    radius + (leaf.clearance ?? 0.033)
   )
 }
 // Reject the whole motion if it would sweep through the player.

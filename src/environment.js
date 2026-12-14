@@ -174,7 +174,7 @@ const facade = outside(south, '玄關', 0, 5.2, Math.PI, 9.6, [
   [-4.39, -3.51, 0, 2.17],
   [-1.23, 0.4, 1.19, 2.14],
 ])
-outside(west, '西牆', -4.8, 0, Math.PI / 2, 10.4)
+export const westWall = outside(west, '西牆', -4.8, 0, Math.PI / 2, 10.4)
 const side = outside(east, '樓梯採光', 4.8, 0.6, -Math.PI / 2, 9.2, [
   [1.39, 3.25, 1.43, 2.54],
 ])
