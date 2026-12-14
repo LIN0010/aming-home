@@ -13,7 +13,7 @@ npm run dev
 - `npm run build` 產生 dist，可用 `npm run preview` 檢查正式版本。
 - `npm run offline` 另產生可直接開啟的 dist/aming-home.html。部分瀏覽器限制本機檔案保存資料，長期遊玩建議使用同一個 HTTP 網址。
 
-## 客廳 YouTube 電視
+## 客廳電視
 
 請用有網路的 HTTP 或 HTTPS 網頁驗收。開發時執行 `npm ci`、`npm run dev`。直接從檔案開啟單頁版可能缺少 YouTube 所需的來源資訊，出現錯誤 153。
 
@@ -25,11 +25,15 @@ npm run dev
 
 ### 螢幕投影與限制
 
-以 Three.js 的相機、電視平面及 CSS matrix3d 對齊四角。玩家移動或門片變動時，以九條視線檢查隔牆、門和家具。細小遮擋物可能落在取樣點之間。從電視背後、畫面出框、被擋住，或投影寬高不足 200 × 200 CSS 像素時，播放器會移到獨立小窗。場景裡的電視此時顯示原有的鐵道圖，走近、轉回可見且尺寸足夠時自動重新貼合。小窗保留完整操作介面，不裁切或複製跨來源影片。
+以 Three.js 的相機、電視平面及 CSS matrix3d 對齊四角。玩家移動或門片變動時，以九條視線檢查隔牆、門和家具。細小遮擋物可能落在取樣點之間。從電視背後、畫面出框、被擋住，或投影寬高不足 200 × 200 CSS 像素時，電視顯示黑色，不顯示角落小窗。
+
+- YouTube 依[播放器政策](https://developers.google.com/youtube/terms/developer-policies)不做隱藏播放。首次載入若空間不足會直接放大。回到房間後若無法貼合則暫停，走近或放大後恢復原本播放狀態。若原先手動暫停，仍會保持暫停。
+- 要在黑屏時繼續聽，請在電視選擇「選擇本機影片」。檔案僅由瀏覽器讀取，關機或換片即釋放。重新整理後需重選檔案。
+- 音量滑桿決定上限。從玩家眼睛到電視中心的距離在 1.6 公尺內使用上限，3.2 公尺為一半，6.4 公尺為四分之一。本機影片使用 Web Audio 平滑調整增益，YouTube 使用播放器音量 API。部分行動裝置可能限制程式調音量。
 
 使用 [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference#Requirements) 與 [官方播放器參數](https://developers.google.com/youtube/player_parameters)。送出影片時才向 YouTube 載入腳本和影音，未打包影片。
 
-本輪連線至 YouTube 及文件收到 HTTP 403。Chromium 測試以本機 iframe 播放帶時間碼的 WebM 測試片，透過測試替身模擬 API。桌面用 2560 × 1650 CSS 像素驗證沙發視角貼合，390 × 844 模擬手機驗證小窗、觸控與搖桿。播放中與暫停時切換，播放器只建立一次，音量維持 37%。真實 YouTube 影音、廣告、原生控制與實體手機仍需連網驗收。
+驗證使用含音軌的本機 WebM 時間碼測試片。桌面 Chromium 與手機觸控模擬均確認黑屏時本機影片持續播放。音量上限設 55% 時，沙發上的增益約 28%，起身靠近後 34%，走遠後 21%。雲端連線至官方 API 時收到 403，YouTube 狀態切換使用測試替身驗證。真實 YouTube 音量、原生控制與實體手機仍需連網驗收。
 
 ## 第一人稱姿勢
 

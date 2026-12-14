@@ -5,7 +5,7 @@
 
 ## 客廳電視
 
-點電視或沙發上的「電視遙控器」貼上 YouTube 影片連結。按「放大觀看」或「返回房間視野」切換，起身後繼續播放。螢幕過小或看不到時移到小窗。
+點電視或沙發上的「電視遙控器」選片。離電視越遠，音量越小。畫面過小或受遮擋時，電視變黑。本機影片能繼續聽，YouTube 會暫停，可放大或走近後續播。
 
 [沙發原視野](docs/room-tv/room.webp) · [放大](docs/room-tv/cinema.webp) · [返回](docs/room-tv/return.webp) · [起身](docs/room-tv/standing.webp) · [走遠](docs/room-tv/far.webp) · [轉頭](docs/room-tv/turned.webp) · [手機](docs/room-tv/mobile-room.webp)
 

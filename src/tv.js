@@ -1,5 +1,6 @@
 import { loadAPI, videoId, playerError } from './youtube'
 import { projection, clearView } from './tvProjection'
+import { localPlayer, tvLevel } from './tvAudio'
 import { tvPlane } from './living'
 
 const $ = (id) => document.getElementById(id)
@@ -23,6 +24,15 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     playing,
     timer,
     expanded = false
+  let distance = 0,
+    lastLevel
+  const centre = tvPlane.position.clone()
+  function applyLevel() {
+    if (!ready) return
+    const level = tvLevel(Number(volume.value), distance)
+    if (level !== lastLevel) player.setVolume(level)
+    lastLevel = level
+  }
   function setExpanded(value) {
     expanded = value
     release()
@@ -42,6 +52,7 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     play.textContent = active ? '暫停' : '播放'
   }
   function pause() {
+    if (session) session.resume = false
     if (ready) player.pauseVideo()
     playback(false)
   }
@@ -59,6 +70,7 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     }
     player = null
     ready = false
+    lastLevel = undefined
     display.replaceChildren()
     display.hidden = true
     play.disabled = volume.disabled = true
@@ -81,30 +93,34 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     dialog.showModal()
     link.select()
   }
-  function start(id) {
+  function start(id, file) {
     destroy()
-    const current = (session = { id })
+    const current = (session = { id, local: !!file })
     bar.hidden = false
     display.hidden = true
     power(true)
-    $('externalTV').href = watchURL(id)
+    if (id) $('externalTV').href = watchURL(id)
     notice('正在連線至 YouTube…')
     function fail(code) {
       if (session !== current) return
       destroy()
-      notice(playerError(code), true)
+      notice(
+        file ? '無法播放此檔案，請更換影片格式。' : playerError(code),
+        !file,
+      )
       redraw()
     }
     const events = {
-      onReady(e) {
+      onReady() {
         if (session !== current) return
         clearTimeout(timer)
         ready = true
         $('tvSize').disabled = false
         play.disabled = volume.disabled = false
-        e.target.setVolume(Number(volume.value))
+        applyLevel()
         if (document.hidden || document.querySelector('dialog[open]')) pause()
-        else e.target.playVideo()
+        else if (current.local || !display.hidden) player.playVideo()
+        else current.resume = true
       },
       onStateChange(e) {
         if (session !== current) return
@@ -113,8 +129,11 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
           (document.hidden || document.querySelector('dialog[open]'))
         )
           return pause()
+        if (!current.local && display.hidden && e.data === 1) {
+          player.pauseVideo()
+          return
+        }
         playback(e.data === 1 || e.data === 3)
-        if (ready) volume.value = e.target.getVolume()
       },
       onAutoplayBlocked() {
         if (session === current) playback(false)
@@ -123,13 +142,21 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
         fail(e.data)
       },
     }
-    // Never start an audio stream during a camera transition.
+    if (file) {
+      notice('')
+      distance = 0
+      player = localPlayer(file, display, events)
+      events.onReady()
+      redraw()
+      return
+    }
+    // Never start a YouTube stream during a camera transition.
     current.mount = () => {
       loadAPI()
         .then((YT) => {
           if (session !== current) return
           notice('')
-          display.hidden = false
+          display.hidden = !current.shown
           const mount = document.createElement('div')
           display.append(mount)
           timer = setTimeout(() => fail(), 16000)
@@ -165,18 +192,31 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     if (bar.hidden && !onSofa()) sit()
     start(id)
   }
+  $('pickVideo').onclick = () => $('videoFile').click()
+  $('videoFile').onchange = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    e.target.value = ''
+    dialog.close()
+    if (bar.hidden && !onSofa()) sit()
+    start(null, file)
+  }
   $('cancelTV').onclick = () => dialog.close()
   $('remote').onclick = $('retune').onclick = open
   $('powerOff').onclick = off
   play.onclick = () => {
     if (!ready) return
-    if (playing) pause()
+    if (session && !session.local && display.hidden) {
+      session.resume = true
+      setExpanded(true)
+    } else if (playing) pause()
     else player.playVideo()
   }
   volume.oninput = () => {
     if (!ready) return
     if (Number(volume.value)) player.unMute()
-    player.setVolume(Number(volume.value))
+    lastLevel = undefined
+    applyLevel()
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause()
@@ -196,6 +236,8 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     if (doorsMoved) lastEye = null
     $('remote').hidden = !onSofa() || moving || !bar.hidden
     if (!session || (moving && session.mount)) return
+    distance = camera.position.distanceTo(tvPlane.getWorldPosition(centre))
+    applyLevel()
     // Move only the CSS box. Never detach/reparent an iframe during playback.
     const fit =
       !expanded && projection(camera, tvPlane, innerWidth, innerHeight)
@@ -204,11 +246,33 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
       lastEye = camera.position.clone()
     }
     const inline = fit && visible
-    const mode = expanded ? 'cinema' : inline ? 'screen' : 'dock'
+    // A newly requested YouTube video must open at a usable size.
+    if (session.mount && !inline && !expanded) setExpanded(true)
+    const shown = !!(expanded || inline)
+    const mode = expanded ? 'cinema' : 'screen'
     if (display.className !== mode) display.className = mode
     display.style.width = inline ? fit.width + 'px' : ''
     display.style.height = inline ? fit.height + 'px' : ''
     display.style.transform = inline ? fit.transform : ''
+    if (shown !== session.shown) {
+      session.shown = shown
+      if (!shown && !session.local && ready) {
+        session.resume = playing
+        player.pauseVideo()
+        playback(false)
+      }
+      display.hidden = !shown
+      if (
+        shown &&
+        session.resume &&
+        ready &&
+        !document.hidden &&
+        !document.querySelector('dialog[open]')
+      ) {
+        session.resume = false
+        player.playVideo()
+      }
+    }
     if (session.mount) {
       session.mount()
       session.mount = null

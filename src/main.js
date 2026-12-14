@@ -2,7 +2,7 @@ import { railway } from './railway'
 import { fixed, doors, spawn, elevation } from './plan'
 import { joinery, updateDoors, currentDoors } from './doors'
 import { setupTV } from './tv'
-import { television } from './living'
+import './living'
 import './stairs'
 import './kitchen'
 import './bath'
@@ -141,7 +141,6 @@ function lighting() {
   figure.visible = showFigure
   patch.visible = !state.night && !state.rain
   const { rain, night, lamp, radio } = state
-  television(state.tv)
   domestic.intensity = night ? 3.85 : 1.57
   scene.background =
     camera === eyes

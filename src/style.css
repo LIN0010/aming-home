@@ -633,6 +633,7 @@ body .marker.rest {
   transform-origin: 0 0;
   background: #161613;
 }
+#display video,
 #display iframe {
   display: block;
   border: 0;
@@ -711,16 +712,6 @@ body .marker.rest {
   }
 }
 
-#display.dock {
-  left: 22px;
-  top: 108px;
-  transform: none;
-  width: clamp(220px, 28vw, 356px);
-  height: 200px;
-  box-shadow:
-    0 0 0 4px #53301f,
-    0 9px 24px #28180566;
-}
 #tvSize {
   color: #914120;
 }
@@ -764,10 +755,6 @@ body .marker.rest {
   #tvVolume {
     width: clamp(40px, 15vw, 72px);
   }
-  #display.dock {
-    top: 88px;
-    left: 12px;
-  }
 }
 @media (max-width: 360px) {
   #tvBar button {
@@ -789,9 +776,13 @@ body .marker.rest {
     bottom: 15px;
   }
 }
-@media (max-height: 600px) and (orientation: landscape) {
-  #display.dock {
-    left: 132px;
-    top: calc(50% - 100px);
-  }
+
+#tvDialog hr {
+  border: 0;
+  border-top: 1px solid #dacbb8;
+  margin: 18px 0;
+}
+#pickVideo {
+  color: var(--rust);
+  padding: 6px 0;
 }
