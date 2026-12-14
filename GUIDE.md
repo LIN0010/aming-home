@@ -13,19 +13,27 @@ npm run dev
 - `npm run build` 產生 dist，可用 `npm run preview` 檢查正式版本。
 - `npm run offline` 另產生可直接開啟的 dist/aming-home.html。部分瀏覽器限制本機檔案保存資料，長期遊玩建議使用同一個 HTTP 網址。
 
-## 客廳 YouTube 電視
+## 客廳電視
 
 請用有網路的 HTTP 或 HTTPS 網頁驗收。開發時執行 `npm ci`、`npm run dev`。直接從檔案開啟單頁版可能缺少 YouTube 所需的來源資訊，出現錯誤 153。
 
 1. 在微縮視角點電視，或坐到任一沙發座位後點「電視遙控器」。貼上 youtube.com/watch、youtu.be 或 youtube.com/shorts 的影片連結。未入座時，送出後會坐到左席。
 2. 以允許嵌入的影片測試原生控制、播放、暫停、換片及音量。自動播放受阻時請點「播放」。部分手機僅允許用系統音量鍵調整音量。
-3. 拖曳播放器外的空間環顧。兩個座位各自以九條視線檢查家具遮擋。畫面足夠大且四角完整可見時，以 CSS matrix3d 將 iframe 對齊 Three.js 電視平面。螢幕過小、轉頭或有遮擋時改用獨立視窗，保留同一個 iframe，不裁切播放器。
-4. 換片時暫停播放。關機、起身、視角切換、重設位置會移除播放器。重新整理後再點電視會帶入最近一次送出的有效連結，不自動播放。網址存於此瀏覽器的 localStorage（aming-home-youtube）。
+3. 預設保留原來的房間視角。按「放大觀看」後用「返回房間視野」回到同一位置，切換時不重新建立 iframe。測試播放與暫停兩種狀態，查看進度及音量有沒有改變。
+4. 拖曳播放器外的空間環顧，在沙發按「起身」後繼續走動。換片時暫停播放，關機、視角模式切換或重設位置才移除播放器。重新整理後再點電視會帶入最近一次送出的有效連結，不自動播放。網址存於此瀏覽器的 localStorage（aming-home-youtube）。
 5. 使用禁止嵌入或不存在的影片確認錯誤原因與「前往 YouTube」。輸入欄只解析支援網址的 ID，原始連結不會用作 iframe 來源。
 
-使用 [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) 與 [官方播放器參數](https://developers.google.com/youtube/player_parameters)。送出影片時才向 YouTube 載入腳本和影音，未打包影片。
+### 螢幕投影與限制
 
-本次雲端驗證連線至 YouTube 收到 403。桌面 Chromium 與手機觸控模擬使用本機測試 iframe 檢查尺寸、點擊、播放事件、換片、音量、錯誤 150、起身和重新載入。尚待可連線環境確認真實影音、手機自動播放限制與原生控制。
+以 Three.js 的相機、電視平面及 CSS matrix3d 對齊四角。玩家移動或門片變動時，以九條視線檢查隔牆、門和家具。細小遮擋物可能落在取樣點之間。從電視背後、畫面出框、被擋住，或投影寬高不足 200 × 200 CSS 像素時，電視顯示黑色，不顯示角落小窗。
+
+- YouTube 依[播放器政策](https://developers.google.com/youtube/terms/developer-policies)不做隱藏播放。首次載入若空間不足會直接放大。回到房間後若無法貼合則暫停，走近或放大後恢復原本播放狀態。若原先手動暫停，仍會保持暫停。
+- 要在黑屏時繼續聽，請在電視選擇「選擇本機影片」。檔案僅由瀏覽器讀取，關機或換片即釋放。重新整理後需重選檔案。
+- 音量滑桿決定上限。從玩家眼睛到電視中心的距離在 1.6 公尺內使用上限，3.2 公尺為一半，6.4 公尺為四分之一。本機影片使用 Web Audio 平滑調整增益，YouTube 使用播放器音量 API。部分行動裝置可能限制程式調音量。
+
+使用 [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference#Requirements) 與 [官方播放器參數](https://developers.google.com/youtube/player_parameters)。送出影片時才向 YouTube 載入腳本和影音，未打包影片。
+
+驗證使用含音軌的本機 WebM 時間碼測試片。桌面 Chromium 與手機觸控模擬均確認黑屏時本機影片持續播放。音量上限設 55% 時，沙發上的增益約 28%，起身靠近後 34%，走遠後 21%。雲端連線至官方 API 時收到 403，YouTube 狀態切換使用測試替身驗證。真實 YouTube 音量、原生控制與實體手機仍需連網驗收。
 
 ## 第一人稱姿勢
 

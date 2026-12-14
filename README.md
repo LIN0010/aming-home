@@ -5,11 +5,11 @@
 
 ## 客廳電視
 
-點電視或沙發上的「電視遙控器」貼上 YouTube 影片連結。起身會自動關機。
+點電視或沙發上的「電視遙控器」選片。離電視越遠，音量越小。畫面過小或受遮擋時，電視變黑。本機影片能繼續聽，YouTube 會暫停，可放大或走近後續播。
 
-[輸入連結](docs/youtube/input.webp) · [連線失敗](docs/youtube/error.webp) · [桌面貼合測試](docs/youtube/frame.webp) · [手機獨立視窗測試](docs/youtube/mobile-frame.webp)
+[沙發原視野](docs/room-tv/room.webp) · [放大](docs/room-tv/cinema.webp) · [返回](docs/room-tv/return.webp) · [起身](docs/room-tv/standing.webp) · [走遠](docs/room-tv/far.webp) · [轉頭](docs/room-tv/turned.webp) · [手機](docs/room-tv/mobile-room.webp)
 
-雲端環境無法連線至 YouTube，貼合與手機畫面使用本機測試 iframe。驗收方式見 GUIDE.md。
+截圖使用本機時間碼測試影片。雲端網路無法載入 YouTube，限制與驗收方式見 GUIDE.md。
 
 ## 第一人稱姿勢
 

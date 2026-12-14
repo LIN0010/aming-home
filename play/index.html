@@ -8,8 +8,8 @@
     />
     <link rel="icon" href="data:," />
     <title>阿明的小窩｜尋軌：阿明的日記</title>
-    <script type="module" crossorigin src="./assets/index-Clv_oyAO.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CokOI4my.css">
+    <script type="module" crossorigin src="./assets/index-mM7JDzsV.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-xP-cuuAN.css">
   </head>
   <body>
     <canvas id="world" aria-label="阿明的 3D 住宅"></canvas>
@@ -117,6 +117,10 @@
           <button class="action" id="watch">坐上沙發觀看</button>
           <button type="button" id="cancelTV">取消</button>
         </div>
+        <hr />
+        <button type="button" id="pickVideo">選擇本機影片</button>
+        <input type="file" accept="video/*" hidden id="videoFile" />
+        <small>本機影片可黑屏續聽，不會上傳。YouTube 在黑屏時暫停。</small>
       </form>
     </dialog>
     <section hidden id="broadcast" aria-label="客廳電視">
@@ -130,8 +134,15 @@
       <div class="pill" id="tvBar">
         <button id="playTV">播放</button>
         <label
-          >音量<input id="tvVolume" type="range" min="0" max="100" value="55"
+          >音量<input
+            id="tvVolume"
+            aria-label="電視音量"
+            type="range"
+            min="0"
+            max="100"
+            value="55"
         /></label>
+        <button id="tvSize" aria-pressed="false">放大觀看</button>
         <button id="retune">換片</button>
         <button id="powerOff">關機</button>
       </div>
