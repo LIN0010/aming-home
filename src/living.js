@@ -17,7 +17,7 @@ import {
   furnishing,
   room,
 } from './model'
-import { poster, photo } from './art'
+import { photo } from './art'
 import { frame, plant, legs, books, stack } from './furniture'
 import { interior } from './environment'
 
@@ -151,7 +151,6 @@ for (const [x, z, k] of [
   plant(room, x, 0.004, z, k)
 
 // Wall decorations and ceiling fixtures are hidden with the roof.
-frame(interior, -1.68, 1.65, 2.22, 0.681, 0.909, poster, Math.PI / 2)
 frame(interior, -0.922, 1.72, -1.75, 1.084, 0.725, photo, Math.PI / 2)
 for (const [x, z] of [
   [0.86, 2.57],

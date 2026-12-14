@@ -4,7 +4,10 @@ import { doorIds, doors, panel, walls } from './plan'
 import { touches } from './navigation'
 
 export const joinery = new T.Group()
-const panes = {},
+// Appliance doors keep their full height in the miniature cutaway.
+export const fridgeDoor = new T.Group()
+fridgeDoor.name = doors.fridgeDoor.name
+const panes = { fridgeDoor },
   amount = {}
 const glass = new T.MeshPhongMaterial({
   color: 0x9de4ef,
@@ -56,6 +59,7 @@ function framed(g, width, h, kind) {
   }
 }
 for (const id of doorIds) {
+  if (id === 'fridgeDoor') continue
   const g = (panes[id] = group(joinery, doors[id].name))
   const w = doors[id].length
   framed(g, w, id === 'balcony' ? 2.29 : id === 'shower' ? 1.99 : 2.115, id)
