@@ -14,8 +14,11 @@ import {
   line,
   furnishing,
   room,
+  target,
 } from './model'
 import { legs, plant } from './furniture'
+import { doors, furniture } from './plan'
+import { fridgeDoor } from './doors'
 import { south } from './environment'
 const enamel = 0x719085,
   stone = 0xffeacd,
@@ -105,15 +108,51 @@ const hood = group(south, '抽油煙機', 1.82, 1.81, 4.91)
 box(hood, steel, 0, 0.437, 0.074, 0.421, 0.838, 0.29, 0.017)
 box(hood, 0x414747, 0, 0, 0, 0.941, 0.133, 0.488, 0.029)
 const fridge = furnishing('fridge', '復古冰箱')
+// Local -Z is the front. The rotating panel uses the same closed orientation.
+fridge.rotation.y = -Math.PI / 2
+const [, , depth, width] = furniture.fridge
+const body = 0xb3cbbb
 shade(fridge, 0, 0.005, 0, 0.75, 0.863)
-box(fridge, 0xb3cbbb, 0, 0.898, 0, 0.609, 1.757, 0.661, 0.061)
+box(fridge, body, 0, 0.898, 0.3, width, 1.757, 0.06, 0.022)
+for (const side of [-1, 1]) {
+  box(
+    fridge,
+    body,
+    side * (width / 2 - 0.024),
+    0.898,
+    0,
+    0.048,
+    1.757,
+    depth,
+    0.021,
+  )
+  box(fridge, body, 0, 0.898 + side * 0.845, 0, width, 0.067, depth, 0.025)
+}
+for (const y of [0.38, 0.75, 1.14, 1.44])
+  box(fridge, 0xe4f1d7, 0, y, -0.02, 0.52, 0.024, 0.57, 0.009)
+for (const x of [-0.14, 0, 0.14]) {
+  cyl(fridge, 0xfff8e1, x, 0.886, -0.14, 0.052, 0.248)
+  cyl(fridge, enamel, x, 1.022, -0.14, 0.039, 0.024)
+  ball(fridge, 0xe99e37, x, 0.457, -0.19, 0.064, 0.065, 0.064)
+}
+const centre = doors.fridgeDoor.length / 2
 for (const [y, h] of [
   [0.59, 1.08],
   [1.451, 0.59],
 ])
-  box(fridge, 0xe4f1d7, 0, y, -0.325, 0.611, h, 0.097, 0.037)
-for (let y of [0.897, 1.342])
-  box(fridge, 0x707d7a, 0.214, y, -0.39, 0.031, 0.244, 0.041, 0.014)
-box(fridge, ivory, -0.077, 1.443, -0.384, 0.194, 0.173, 0.009).rotation.z =
-  0.174
-ball(fridge, 0xbb5140, -0.069, 1.513, -0.396, 0.024, 0.024, 0.012)
+  box(fridgeDoor, 0xe4f1d7, centre, y, 0, width, h, 0.097, 0.037)
+const handle = centre + 0.214
+for (const y of [0.897, 1.342])
+  box(fridgeDoor, 0x707d7a, handle, y, -0.065, 0.031, 0.244, 0.041, 0.014)
+box(
+  fridgeDoor,
+  ivory,
+  centre - 0.077,
+  1.443,
+  -0.059,
+  0.194,
+  0.173,
+  0.009,
+).rotation.z = 0.174
+ball(fridgeDoor, 0xbb5140, centre - 0.069, 1.513, -0.071, 0.024, 0.024, 0.012)
+target('fridgeDoor', fridgeDoor, handle, 0.897, -0.087)

@@ -1,6 +1,6 @@
 import { railway } from './railway'
 import { fixed, doors, spawn, elevation } from './plan'
-import { joinery, updateDoors, currentDoors } from './doors'
+import { joinery, fridgeDoor, updateDoors, currentDoors } from './doors'
 import { setupTV } from './tv'
 import './living'
 import './stairs'
@@ -39,6 +39,7 @@ scene.add(
   interior,
   figure,
   joinery,
+  fridgeDoor,
   north,
   south,
   east,
@@ -469,6 +470,7 @@ function renderMarkers() {
       const insideBath = eyes.position.x < -1 && eyes.position.z > 1.6
       if (
         (id !== 'shower' || insideBath) &&
+        (id !== 'fridgeDoor' || eyes.position.x > door.x) &&
         facing &&
         range < best &&
         eyes.position.y < 1.8 &&
@@ -488,6 +490,7 @@ function renderMarkers() {
     if (camera === eyes) {
       if (distance > (doors[id] ? 2.6 : 3.5)) hide = true
       const p = eyes.position
+      if (id === 'fridgeDoor' && (p.x <= doors.fridgeDoor.x || p.z < 3.1)) hide = true
       const inBedroom = p.x < -1 && p.z < 0
       const inBath = p.x < -1 && p.z > 1.6
       if (

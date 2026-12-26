@@ -1,4 +1,4 @@
-import { west, north } from './environment'
+import { west, north, westWall } from './environment'
 import * as T from 'three'
 import {
   room,
@@ -198,15 +198,17 @@ plane(carpet, mat(0xffffff, rug), 0, 0.024, 0, 2.634, 2.12).rotation.x =
 for (let i = -22; i <= 22; i++)
   for (let s of [-1, 1])
     box(carpet, ivory, i * 0.056, 0.012, s * 1.09, 0.029, 0.014, 0.073)
+const frameDepth = 0.053
 function frame(p, x, y, z, w, h, pic, angle = 0) {
   const g = group(p, '相框', x, y, z)
   g.rotation.y = angle
-  box(g, wood(dark), 0, 0, 0, w, h, 0.053, 0.013)
+  box(g, wood(dark), 0, 0, 0, w, h, frameDepth, 0.013)
   box(g, ivory, 0, 0, 0.028, w - 0.074, h - 0.074, 0.011)
   plane(g, mat(0xffffff, pic), 0, 0, 0.036, w - 0.147, h - 0.147)
   return g
 }
-frame(west, -4.76, 1.75, -3.68, 0.866, 1.147, poster, Math.PI / 2)
+// West wall local +Z faces the bedroom. Its finished face is at local Z=0.
+frame(westWall, 3.68, 1.75, frameDepth / 2, 0.866, 1.147, poster).name = '尋軌掛畫'
 const photos = group(west, '沿線照片', -4.76, 1.77, -1.69)
 photos.scale.setScalar(0.77)
 photos.rotation.y = Math.PI / 2
