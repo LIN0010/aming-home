@@ -1,0 +1,234 @@
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  :host {
+    font-family: system-ui, sans-serif;
+    color: #d7f5f4;
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+  }
+  main {
+    width: min(100%, 420px);
+    position: relative;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 23px;
+    letter-spacing: 3px;
+    margin: 0;
+  }
+  small {
+    font: 11px monospace;
+    color: #78a6b2;
+    letter-spacing: 2px;
+  }
+  .live {
+    color: #70e3c3;
+    font: 12px monospace;
+  }
+  .machine {
+    background: linear-gradient(135deg, #c4dfd9, #8fb6b3);
+    border-radius: 25px;
+    padding: 13px 13px 18px;
+    box-shadow:
+      0 9px 0 #597e80,
+      0 23px 45px #0005;
+  }
+  .screen {
+    border: 5px solid #385458;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #071a30;
+    position: relative;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1/1.06;
+    touch-action: none;
+    cursor: pointer;
+  }
+  .screen:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(transparent 0 3px, #0000000d 3px 4px);
+    pointer-events: none;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 5px 4px;
+    color: #25494b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #message {
+    margin: 26px 0 15px;
+    text-align: center;
+    color: #abdedf;
+    font-size: 14px;
+    min-height: 25px;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+  }
+  button {
+    font: inherit;
+    font-size: 14px;
+    border: 1px solid #365361;
+    background: #192e3e;
+    color: #d5eef1;
+    padding: 15px 8px;
+    border-radius: 13px;
+    cursor: pointer;
+    flex: 1;
+    touch-action: manipulation;
+  }
+  .controls button:first-child {
+    background: #79e3cc;
+    color: #103930;
+    border-color: #79e3cc;
+    font-weight: 700;
+    flex: 1.4;
+  }
+  button:active {
+    transform: translateY(3px);
+  }
+  footer {
+    text-align: center;
+    color: #7194a7;
+    font-size: 12px;
+    margin-top: 19px;
+  }
+  #returnHome {
+    flex: none;
+    padding: 9px;
+  }
+  #choice:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    background: #0b141ef5;
+    display: flex;
+    align-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    text-align: center;
+    justify-content: center;
+    z-index: 3;
+  }
+  #choice p {
+    width: 100%;
+  }
+  #names {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  #names button {
+    padding: 7px 2px;
+    font-size: 12px;
+  }
+  [aria-pressed='true'] {
+    border-color: currentColor;
+    box-shadow: 0 0 8px #68e5cd44;
+  }
+  @media (max-height: 850px) {
+    main {
+      width: min(100%, 420px, calc(92dvh - 280px));
+    }
+    header {
+      margin-bottom: 8px;
+    }
+    #message {
+      margin: 16px 0 4px;
+    }
+    footer {
+      margin-top: 8px;
+    }
+    button {
+      padding: 10px 4px;
+    }
+    .stats {
+      padding: 8px 0 0;
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 365px) {
+    .live {
+      display: none;
+    }
+    .machine {
+      padding: 8px 8px 12px;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 700px) {
+    main {
+      display: grid;
+      grid-template-columns: min(42vw, calc(90dvh - 50px)) 1fr;
+      gap: 8px 20px;
+      width: min(100%, 820px);
+      align-items: center;
+    }
+    .machine {
+      grid-column: 1;
+      grid-row: 1/6;
+      padding: 8px 8px 12px;
+    }
+    header,
+    footer,
+    #message,
+    #names {
+      margin: 0;
+    }
+    .stats {
+      font-size: 11px;
+    }
+    .live {
+      display: none;
+    }
+  }
+</style>
+<main>
+  <header>
+    <div>
+      <small>STARLIGHT AQUARIUM</small>
+      <h1>星螢的魚缸</h1>
+    </div>
+    <span class="live">● ONLINE</span><button id="returnHome">返回小窩</button>
+  </header>
+  <div class="machine">
+    <div class="screen">
+      <canvas
+        id="tank"
+        width="720"
+        height="764"
+        aria-label="點擊魚缸餵食小魚"
+      ></canvas>
+    </div>
+    <div class="stats">
+      <span id="size">體型　小魚苗</span><span id="count">已吃 0 顆</span
+      ><span id="mood">心情　悠哉</span>
+    </div>
+  </div>
+  <div id="message" aria-live="polite">「咕嚕……今天有好吃的嗎？」</div>
+  <div class="controls">
+    <button id="feed">✦ 餵食</button>
+    <button id="pet">♡ 摸摸</button>
+    <button id="reset">↻ 重養</button>
+  </div>
+  <div id="names">
+    <button id="fish0"></button><button id="fish1"></button
+    ><button id="light"></button>
+  </div>
+  <footer>點水面撒飼料 · 點小魚摸摸牠</footer>
+  <div id="choice" hidden></div>
+</main>
