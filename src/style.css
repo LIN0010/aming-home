@@ -786,3 +786,199 @@ body .marker.rest {
   color: var(--rust);
   padding: 6px 0;
 }
+
+#starlight {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right), env(safe-area-inset-left))
+    max(10px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  background: #050e22;
+  color: #92ffdf;
+  font: 16px/1.4 monospace;
+  text-shadow: 0 0 10px #56ffc588;
+}
+#starlight[open] {
+  animation: waterIn 0.4s ease-out;
+}
+#starlight::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+#starlight .ocean {
+  width: min(1200px, 100%);
+  height: 100%;
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: clamp(5px, 2vh, 22px);
+}
+#starlight :is(.mast, .actions) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+#starlight strong {
+  font-size: clamp(17px, 3vw, 28px);
+  letter-spacing: 2px;
+}
+#starlight small {
+  color: inherit;
+  display: block;
+  font: 12px monospace;
+  letter-spacing: 2px;
+}
+#starlight button {
+  border: 1px solid #67fbd5;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  text-shadow: inherit;
+  touch-action: manipulation;
+}
+#starlight button:hover {
+  background: #42d8c325;
+  color: white;
+}
+#starlight .actions {
+  justify-content: center;
+}
+#starlight .actions button {
+  width: min(23%, 145px);
+  padding: 0;
+}
+#starlight .reef {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 48% -10%, #17547b, transparent 72%),
+    linear-gradient(#092d55, #071534 82%, #102848);
+  box-shadow:
+    0 0 20px #42dfbe30,
+    inset 0 0 22px #4dffdf27;
+  cursor: crosshair;
+}
+#starlight.dim .reef {
+  background: #030921;
+}
+#starlight .tide {
+  white-space: nowrap;
+  opacity: 0.73;
+  font-size: 26px;
+  animation: tide 4s ease-in-out infinite alternate;
+}
+#starlight .pet {
+  position: absolute;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 0 12px currentColor;
+  white-space: nowrap;
+  z-index: 1;
+  animation: bob 1.9s infinite alternate ease-in-out;
+}
+#starlight small:before,
+#starlight small:after {
+  content: none;
+  background: none;
+}
+#starlight .pet[aria-pressed='true'] small:before {
+  content: '✦ ';
+}
+#starlight i {
+  position: absolute;
+  font-style: normal;
+  pointer-events: none;
+}
+#starlight .garden i {
+  bottom: 0;
+  white-space: pre;
+  font: bold clamp(12px, 2.5vh, 22px)/1 monospace;
+  transform-origin: bottom;
+  animation: sway 3s infinite alternate;
+}
+#starlight .air {
+  animation: rise 12s linear infinite;
+  opacity: 0.5;
+}
+#starlight .crumb {
+  color: #ffdc74;
+  transform: translate(-50%, -50%);
+}
+#starlight .love {
+  color: #ff7098;
+  animation: heart 1s forwards;
+}
+#starlight .fishinfo {
+  text-align: center;
+}
+#starlight .choice:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+  background: #050e22ee;
+  gap: 12px;
+}
+@keyframes waterIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    bottom: -5%;
+  }
+  to {
+    bottom: 100%;
+    transform: translateX(18px);
+  }
+}
+@keyframes heart {
+  to {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+}
+@keyframes tide {
+  to {
+    transform: translate(-65px, 4px);
+  }
+}
+@keyframes sway {
+  to {
+    transform: skew(-14deg);
+  }
+}
+@keyframes bob {
+  to {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 620px), (max-height: 500px) {
+  #starlight {
+    font-size: 13px;
+  }
+  #starlight strong small {
+    display: block;
+    font-size: 10px;
+  }
+  #starlight .pet {
+    max-width: 30vw;
+  }
+}

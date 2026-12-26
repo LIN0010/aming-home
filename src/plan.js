@@ -36,6 +36,7 @@ const counter = [0.87, 4.64, 3.49, 0.69]
 // Facing the fridge, right is north (-Z). Leave 25 cm from the counter.
 const fridgeZ = rectangle(counter)[2] - 0.25 - fridgeWidth / 2
 export const furniture = {
+  aquarium: [-4.56, 0.8, 0.4, 1],
   desk: [-3.24, -4.745, 2.4, 0.68],
   bed: [-3.61, -1.1, 1.6, 2.1],
   chair: [-2.68, -3.72, 0.56, 0.56],

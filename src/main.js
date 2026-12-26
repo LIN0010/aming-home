@@ -1,3 +1,5 @@
+import { aquarium, display, observe } from './aquarium'
+import { swim } from './fish'
 import { railway } from './railway'
 import { fixed, doors, spawn, elevation } from './plan'
 import { joinery, fridgeDoor, updateDoors, currentDoors } from './doors'
@@ -52,6 +54,7 @@ for (const root of [north, south, east, west, partitions]) {
 }
 updateDoors(state, null, 0)
 batch(room)
+const updateTank = aquarium(scene)
 batch(interior)
 interior.traverse((o) => (o.castShadow = false))
 shade(scene, 0, -0.36, 0, 10.52, 11.35, 0.31, 0.26)
@@ -203,6 +206,11 @@ tvControl = setupTV({
   release: releaseControls,
 })
 function activate(id) {
+  if (id === 'aquarium') {
+    releaseControls()
+    observe(state.night)
+    return
+  }
   if (id === 'tv') {
     if (!motion) tvControl.open()
   } else interact(id)
@@ -320,7 +328,7 @@ stick.onlostpointercapture = () => {
   stick.firstChild.style.transform = ''
 }
 window.onkeydown = (e) => {
-  if (tvDialog.open || dialog.open) return
+  if (display.open || tvDialog.open || dialog.open) return
   if (tvControl.expanded) {
     if (e.code === 'Escape') tvControl.roomView()
     return
@@ -342,6 +350,7 @@ function move() {
   lastInput = now
   if (
     camera !== eyes ||
+    display.open ||
     dialog.open ||
     tvDialog.open ||
     resting ||
@@ -396,7 +405,7 @@ function useAction() {
       tvControl.roomView()
     }
     startMotion(end, true)
-  } else if (nearby) interact(nearby)
+  } else if (nearby) activate(nearby)
   else if (offer && offer === nearbyPose(eyes.position, yaw, currentDoors()))
     enterPose(offer)
 }
@@ -423,7 +432,7 @@ const point = new T.Vector3()
 for (let [id, t] of Object.entries(targets)) {
   const b = (t.button = document.createElement('button'))
   b.className = doors[id] ? 'marker door' : 'marker'
-  const label = doors[id]?.name ?? labels[id]
+  const label = id === 'aquarium' ? '觀察魚缸' : (doors[id]?.name ?? labels[id])
   b.innerHTML = '<span>' + label + '</span>'
   b.setAttribute('aria-label', label)
   b.onclick = () => activate(id)
@@ -490,7 +499,8 @@ function renderMarkers() {
     if (camera === eyes) {
       if (distance > (doors[id] ? 2.6 : 3.5)) hide = true
       const p = eyes.position
-      if (id === 'fridgeDoor' && (p.x <= doors.fridgeDoor.x || p.z < 3.1)) hide = true
+      if (id === 'fridgeDoor' && (p.x <= doors.fridgeDoor.x || p.z < 3.1))
+        hide = true
       const inBedroom = p.x < -1 && p.z < 0
       const inBath = p.x < -1 && p.z > 1.6
       if (
@@ -508,6 +518,8 @@ function renderMarkers() {
         hide = true
     }
     if (id === 'tv' && tvControl.active) hide = true
+    if (id === 'aquarium' && camera === eyes && distance < 1.65 && !hide)
+      nearby = id
     button.hidden = hide
     if (!hide)
       button.style.transform =
@@ -539,12 +551,21 @@ function renderMarkers() {
   if (resting) label = resting.leave
   else if (offer)
     label = offer.action === '坐下' ? '坐下 · ' + offer.name : offer.action
+  else if (nearby === 'aquarium') label = '觀察魚缸'
   else label = (state.doors[nearby] ? '關閉' : '打開') + doors[nearby].name
   if (doorAction.textContent !== label) doorAction.textContent = label
 }
 
 let last = 0
+let lastTank = -100
 function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000))
+  if (display.open) {
+    last = now
+    swim(dt)
+    dirty = true
+    return
+  }
   const walk = camera === eyes
   const doorsMoved = updateDoors(
     state,
@@ -569,6 +590,19 @@ function frame(now) {
     eyes.rotation.set(pitch, yaw, 0, 'YXZ')
   }
 
+  if (
+    dirty ||
+    ((!walk || !targets.aquarium.button.hidden) &&
+      now - lastTank >= (walk ? 42 : 100))
+  ) {
+    updateTank(
+      Math.min(0.2, (now - lastTank) / 1000),
+      state.night,
+      walk ? eyes.position : null,
+    )
+    lastTank = now
+    dirty = true
+  }
   if (!animateSky(now / 1000, state.rain) && !dirty) return
   dirty = false
   cutaway(walk, az, el)
