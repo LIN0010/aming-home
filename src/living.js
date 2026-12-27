@@ -80,13 +80,13 @@ for (let x of [-0.59, 0, 0.59]) {
   box(unit, brass, x, 0.327, 0.19, 0.143, 0.022, 0.028, 0.009)
 }
 const tv = group(unit, '鐵道電視', 0, 0.535, 0)
-box(tv, ink, 0, 0.486, 0, 1.36, 0.805, 0.073, 0.034)
+box(tv, ink, 0, 0.675, 0, 1.57, 1.185, 0.073, 0.034)
 for (let x of [-0.439, 0.439])
   box(tv, ink, x, 0.064, 0, 0.06, 0.118, 0.198, 0.017)
 const screen = new T.MeshBasicMaterial({ color: 0x000000 })
-export const tvPlane = plane(tv, screen, 0, 0.493, 0.038, 1.303, 0.737)
+export const tvPlane = plane(tv, screen, 0, 0.675, 0.038, 1.51, 1.12)
 tvPlane.castShadow = false
-target('tv', tv, 0, 0.48, 0.06)
+target('tv', tv, 0, 0.675, 0.06)
 const memories = furnishing('memory', '回憶展示櫃')
 memories.scale.set(1.44, 1, 1)
 shade(memories, 0, 0.007, 0, 1.79, 0.58)

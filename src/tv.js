@@ -17,7 +17,15 @@ try {
   recent = localStorage.getItem(storageKey) || ''
 } catch {}
 
-export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
+export function setupTV({
+  faceTV,
+  onSofa,
+  sit,
+  power,
+  release,
+  redraw,
+  obstacles,
+}) {
   let session,
     player,
     ready,
@@ -34,6 +42,7 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     lastLevel = level
   }
   function setExpanded(value) {
+    if (!value && expanded && session) faceTV()
     expanded = value
     release()
     bar.classList.toggle('expanded', value)
@@ -98,9 +107,10 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     const current = (session = { id, local: !!file })
     bar.hidden = false
     display.hidden = true
+    faceTV()
     power(true)
     if (id) $('externalTV').href = watchURL(id)
-    notice('正在連線至 YouTube…')
+    notice(file ? '' : '正在連線至 YouTube…')
     function fail(code) {
       if (session !== current) return
       destroy()
@@ -136,7 +146,10 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
         playback(e.data === 1 || e.data === 3)
       },
       onAutoplayBlocked() {
-        if (session === current) playback(false)
+        if (session === current) {
+          playback(false)
+          play.textContent = '點此播放'
+        }
       },
       onError(e) {
         fail(e.data)
@@ -155,7 +168,7 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
       loadAPI()
         .then((YT) => {
           if (session !== current) return
-          notice('')
+          if (current.shown) notice('')
           display.hidden = !current.shown
           const mount = document.createElement('div')
           display.append(mount)
@@ -208,7 +221,8 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
     if (!ready) return
     if (session && !session.local && display.hidden) {
       session.resume = true
-      setExpanded(true)
+      faceTV()
+      redraw()
     } else if (playing) pause()
     else player.playVideo()
   }
@@ -246,8 +260,23 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
       lastEye = camera.position.clone()
     }
     const inline = fit && visible
-    // A newly requested YouTube video must open at a usable size.
-    if (session.mount && !inline && !expanded) setExpanded(true)
+    // Never mount a hidden or undersized YouTube iframe. Expansion is opt-in.
+    if (
+      !expanded &&
+      !inline &&
+      !session.local &&
+      (session.shown !== false || session.hadFit !== !!fit)
+    ) {
+      session.hadFit = !!fit
+      notice(
+        !fit
+          ? '電視未完整入鏡或小於 200 × 200。請轉向電視、調整視窗或選擇放大觀看。'
+          : '電視被遮擋，請調整座位或選擇放大觀看。',
+      )
+      $('tvSize').disabled = false
+    } else if ((expanded || inline) && !session.shown && !session.local) {
+      notice(session.mount ? '正在連線至 YouTube…' : '')
+    }
     const shown = !!(expanded || inline)
     const mode = expanded ? 'cinema' : 'screen'
     if (display.className !== mode) display.className = mode
@@ -273,7 +302,7 @@ export function setupTV({ onSofa, sit, power, release, redraw, obstacles }) {
         player.playVideo()
       }
     }
-    if (session.mount) {
+    if (session.mount && shown) {
       session.mount()
       session.mount = null
     }

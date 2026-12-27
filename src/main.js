@@ -1,3 +1,4 @@
+import { frameSofaTV } from './tvProjection'
 import { aquarium, display, observe } from './aquarium'
 import { swim } from './fish'
 import { railway } from './railway'
@@ -192,6 +193,12 @@ const dialog = document.querySelector('dialog')
 const tvDialog = document.querySelector('#tvDialog')
 tvControl = setupTV({
   obstacles: [partitions, joinery, ...Object.values(furnishings)],
+  faceTV: () => {
+    if (resting?.item === 'sofa' && !motion) {
+      yaw = resting.yaw
+      pitch = resting.pitch
+    }
+  },
   onSofa: () => (resting?.item === 'sofa' ? resting : null),
   sit: () => {
     if (resting) switchView(true)
@@ -587,6 +594,12 @@ function frame(now) {
   } else {
     move()
     animateRest(now)
+    frameSofaTV(
+      eyes,
+      innerWidth,
+      innerHeight,
+      tvControl.active && resting?.item === 'sofa' && !motion,
+    )
     eyes.rotation.set(pitch, yaw, 0, 'YXZ')
   }
 

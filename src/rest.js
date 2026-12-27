@@ -36,7 +36,7 @@ function sofa(side) {
     side < 0 ? '沙發左席' : '沙發右席',
     [0.12, 1.14, z],
     Math.atan2(x + 0.12 - tvX, centre + z - tvZ),
-    -0.08,
+    0.022,
     [
       [0.71, z],
       [0.7, z * 1.6],

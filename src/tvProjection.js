@@ -14,11 +14,34 @@ export function clearView(eye, screen, obstacles) {
       if (
         ray
           .intersectObjects(obstacles, true)
-          .some((h) => !h.object.material.transparent)
+          .some((h) => h.object !== screen && !h.object.material.transparent)
       )
         return false
     }
   return true
+}
+
+// Reserve the actual HUD bands rather than stacking portrait controls
+// below a landscape viewport. Keep the unmodified FOV outside TV sessions.
+function bands(w, h) {
+  if (h <= 600 && w > h) return [76, 70]
+  if (w <= 650 && h <= 680) return [82, 214]
+  return [94, w <= 650 ? 284 : 228]
+}
+
+export function frameSofaTV(camera, w, h, watching) {
+  if (!watching) {
+    if (camera.zoom !== 1 || camera.view?.enabled) {
+      camera.zoom = 1
+      camera.clearViewOffset()
+    }
+    return
+  }
+  const [top, bottom] = bands(w, h)
+  // The far edge is at most 3.23 m away from either seat. A focal
+  // length of 590 CSS px gives a little over 200 px on the 1.12 m panel.
+  camera.zoom = Math.max(1, (1180 * Math.tan((camera.fov * Math.PI) / 360)) / h)
+  camera.setViewOffset(w, h, 0, (bottom - top) / 2, w, h)
 }
 
 // Convert iframe pixels into the TV plane, then clip space and CSS pixels.
@@ -53,18 +76,13 @@ export function projection(camera, screen, w, h) {
   )
   const matrix = pixel.multiply(clip)
   const corners = []
+  const [top, bottom] = bands(w, h)
   for (const x of [-width / 2, width / 2])
     for (const y of [-height / 2, height / 2]) {
       const p = new Vector3(x, y, 0)
       if (Math.abs(p.clone().applyMatrix4(clip).z) > 1) return null
       p.applyMatrix4(matrix)
-      if (
-        p.x < 12 ||
-        p.x > w - 12 ||
-        p.y < 100 ||
-        p.y > h - (w <= 650 ? 264 : 228)
-      )
-        return null
+      if (p.x < 12 || p.x > w - 12 || p.y < top || p.y > h - bottom) return null
       corners.push(p)
     }
   const [a, b, c, d] = corners
