@@ -786,3 +786,32 @@ body .marker.rest {
   color: var(--rust);
   padding: 6px 0;
 }
+
+#starlight {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right), env(safe-area-inset-left))
+    max(10px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  background: #0b141e;
+  color: #92ffdf;
+  font: 16px/1.4 monospace;
+}
+#starlight[open] {
+  animation: waterIn 0.4s ease-out;
+}
+#starlight::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+@keyframes waterIn {
+  from {
+    opacity: 0;
+  }
+}

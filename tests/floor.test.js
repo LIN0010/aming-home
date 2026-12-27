@@ -40,7 +40,7 @@ test('walk from entry into living room, kitchen, bedroom, dry zone, wet zone and
   ]
   trip([
     ...hall,
-    [-4.32, 0.8],
+    [-4.14, 0.8],
     [-0.45, 0.8],
     [-0.45, 3.12],
     [0.12, 3.12],
@@ -233,4 +233,13 @@ test('fridge opens toward the island with space to stand and a moving collision'
   trip([[3.97, 3.83], [0.8, 3.83], [0.08, 3.83], [3.97, 3.83]], { fridgeDoor: 1 })
   for (const fridgeDoor of [0, 1])
     trip([[3.97, 3.83], [0.8, 3.83]], { fridgeDoor })
+})
+
+test('aquarium stops the player while both corridor doors can move', () => {
+  assert.equal(free(-4.32, 0.8), false)
+  for (let i = 0; i <= 100; i++) {
+    const panels = doorPanels({ bedroom: i / 100, bathroom: i / 100 })
+    for (let x = -4.14; x < 0; x += 0.04)
+      assert.ok(free(x, 0.8, fixed, panels))
+  }
 })
