@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { videoId, playerError } from '../src/youtube.js'
-import { clearView, projection } from '../src/tvProjection.js'
+import { clearView, projection, frameSofaTV } from '../src/tvProjection.js'
 import { poses } from '../src/rest.js'
 import {
   Mesh,
@@ -41,8 +41,8 @@ for (const pose of [poses.sofaLeft, poses.sofaRight])
     pose.name +
       ' perspective maps all four iframe corners; blocked or undersized views detach',
     () => {
-      const screen = new Mesh(new PlaneGeometry(1.303, 0.737))
-      screen.position.set(3.192, 1.028, -1.54)
+      const screen = new Mesh(new PlaneGeometry(1.51, 1.12))
+      screen.position.set(3.192, 1.21, -1.54)
       screen.rotation.y = -Math.PI / 2
       screen.scale.x = 1.09
       screen.updateMatrixWorld()
@@ -51,7 +51,7 @@ for (const pose of [poses.sofaLeft, poses.sofaRight])
       camera.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ')
       camera.updateMatrixWorld()
       assert.equal(projection(camera, screen, 1130, 764), null)
-      camera.zoom = 2.4
+      frameSofaTV(camera, 1130, 764, true)
       camera.updateProjectionMatrix()
       const { width, height, transform } = projection(camera, screen, 1130, 764)
       const css = new Matrix4().fromArray(
@@ -61,7 +61,7 @@ for (const pose of [poses.sofaLeft, poses.sofaRight])
         for (const v of [0, 1]) {
           const actual = new Vector3(width * u, height * v, 0).applyMatrix4(css)
           const point = screen
-            .localToWorld(new Vector3((u - 0.5) * 1.303, (0.5 - v) * 0.737, 0))
+            .localToWorld(new Vector3((u - 0.5) * 1.51, (0.5 - v) * 1.12, 0))
             .project(camera)
           assert.ok(
             Math.hypot(
@@ -112,3 +112,40 @@ test('a wall between the eye and TV blocks inline display, one behind the TV doe
     assert.equal(clearView(eye, screen, [wall]), z < 0)
   }
 })
+
+for (const pose of [poses.sofaLeft, poses.sofaRight]) {
+  test(
+    pose.name +
+      ' keeps both TV edges usable across layouts and restores the room lens',
+    () => {
+      const screen = new Mesh(new PlaneGeometry(1.51, 1.12))
+      screen.position.set(3.192, 1.21, -1.54)
+      screen.rotation.y = -Math.PI / 2
+      screen.scale.x = 1.09
+      screen.updateMatrixWorld()
+      for (const [w, h] of [
+        [1130, 764],
+        [1366, 768],
+        [390, 844],
+        [375, 667],
+        [360, 640],
+        [844, 390],
+        [667, 375],
+        [1280, 720],
+        [1920, 1080],
+        [768, 1024],
+      ]) {
+        const camera = new PerspectiveCamera(w < h ? 88 : 77, w / h, 0.035, 35)
+        camera.position.set(pose.x, pose.y, pose.z)
+        camera.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ')
+        camera.updateMatrixWorld()
+        frameSofaTV(camera, w, h, true)
+        const fit = projection(camera, screen, w, h)
+        assert.ok(fit && fit.width >= 200 && fit.height >= 200, w + 'x' + h)
+        frameSofaTV(camera, w, h, false)
+        assert.equal(camera.zoom, 1)
+        assert.equal(camera.view.enabled, false)
+      }
+    },
+  )
+}
